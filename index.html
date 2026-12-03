@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Matchday Daily Photo Draft</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0b0f19;
+      color: #f8fafc;
+    }
+    .glass-panel {
+      background: rgba(17, 24, 39, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .player-card {
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .player-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shake 0.25s ease-in-out 2;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- PASSCODE LOCK SCREEN -->
+  <div id="lockScreen" class="fixed inset-0 z-50 bg-[#0b0f19] flex items-center justify-center p-4">
+    <div class="glass-panel max-w-md w-full rounded-2xl p-8 text-center shadow-2xl border border-slate-800">
+      <div class="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center mx-auto mb-5 text-emerald-400">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        </svg>
+      </div>
+      <h1 class="text-2xl font-extrabold tracking-tight text-white mb-2">Matchday Draft Room</h1>
+      <p class="text-sm text-slate-400 mb-6">Enter the draft passcode shared by your Commissioner to view the board or make your pick.</p>
+      
+      <form id="unlockForm" class="space-y-4">
+        <input 
+          type="password" 
+          id="passcodeInput" 
+          placeholder="Enter passcode..." 
+          autocomplete="off"
+          class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-center text-lg font-bold tracking-widest text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+        />
+        <p id="passcodeError" class="text-xs text-rose-400 font-medium hidden">Incorrect passcode. Try again.</p>
+        <button 
+          type="submit" 
+          class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm uppercase tracking-wider transition shadow-lg shadow-emerald-500/20"
+        >
+          Unlock Draft Board
+        </button>
+      </form>
+      <p class="text-[11px] text-slate-500 mt-5">Default passcode: <span class="font-mono text-slate-400">MATCHDAY</span></p>
+    </div>
+  </div>
+
+  <!-- MAIN APP CONTAINER -->
+  <div id="appContainer" class="hidden flex-1 flex flex-col max-w-7xl w-full mx-auto px-4 py-6">
+    
+    <!-- TOP BAR -->
+    <header class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-slate-800/80 mb-6">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+            Daily Alternating Draft
+          </span>
+          <span id="countdownBadge" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">
+            Kickoff in --
+          </span>
+        </div>
+        <h1 id="headerTitle" class="text-2xl sm:text-3xl font-black tracking-tight text-white mt-1">Matchday Draft Hub</h1>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnToggleMode" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition">
+          Edit Setup
+        </button>
+        <button id="btnCopyLink" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-lg shadow-indigo-600/20 transition flex items-center gap-1.5">
+          <span>Copy Share Link</span>
+        </button>
+        <button id="btnExportPng" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold shadow-lg shadow-emerald-500/20 transition">
+          Export PNG
+        </button>
+      </div>
