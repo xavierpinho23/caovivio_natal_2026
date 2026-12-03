@@ -49,7 +49,7 @@
       
       <form id="unlockForm" class="space-y-4">
         <input 
-          type="password" 
+          type="text" 
           id="passcodeInput" 
           placeholder="Enter passcode..." 
           autocomplete="off"
@@ -58,6 +58,7 @@
         <p id="passcodeError" class="text-xs text-rose-400 font-medium hidden">Incorrect passcode. Try again.</p>
         <button 
           type="submit" 
+          id="unlockBtn"
           class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm uppercase tracking-wider transition shadow-lg shadow-emerald-500/20"
         >
           Unlock Draft Board
@@ -85,13 +86,275 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <button id="btnToggleMode" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition">
+        <button id="btnToggleMode" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition">
           Edit Setup
         </button>
-        <button id="btnCopyLink" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-lg shadow-indigo-600/20 transition flex items-center gap-1.5">
+        <button id="btnCopyLink" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-lg shadow-indigo-600/20 transition flex items-center gap-1.5">
           <span>Copy Share Link</span>
         </button>
-        <button id="btnExportPng" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold shadow-lg shadow-emerald-500/20 transition">
+        <button id="btnExportPng" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold shadow-lg shadow-emerald-500/20 transition">
           Export PNG
         </button>
       </div>
+    </header>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl bg-slate-900 border border-emerald-500/50 text-emerald-300 text-sm font-semibold shadow-2xl">
+      Copied!
+    </div>
+
+    <!-- VIEW 1: SETUP SCREEN -->
+    <section id="setupView" class="space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- General & Passcode Settings -->
+        <div class="glass-panel rounded-2xl p-5 space-y-4">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400">1. Match & Security Settings</h2>
+          
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Event / Match Title</label>
+            <input id="inputEventTitle" type="text" value="Sunday 7v7 Showdown" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Kickoff Date & Time (Optional)</label>
+            <input id="inputKickoff" type="datetime-local" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Room Passcode</label>
+            <input id="inputPasscode" type="text" value="MATCHDAY" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm font-mono uppercase text-emerald-400" />
+            <p class="text-[11px] text-slate-500 mt-1">Encoded into your share link so only people with this code can enter.</p>
+          </div>
+        </div>
+
+        <!-- Team A & Team B Settings -->
+        <div class="glass-panel rounded-2xl p-5 space-y-4">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400">2. Teams & Captains</h2>
+          
+          <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-400 uppercase">Team A (Picks 1st on Day 1)</span>
+              <input id="inputColorA" type="color" value="#ef4444" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0" />
+            </div>
+            <input id="inputTeamAName" type="text" value="Red Devils" placeholder="Team A Name" class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white" />
+            <input id="inputCapA" type="text" value="Captain Alex" placeholder="Captain A Name" class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-300" />
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-400 uppercase">Team B (Picks 1st on Day 2)</span>
+              <input id="inputColorB" type="color" value="#3b82f6" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0" />
+            </div>
+            <input id="inputTeamBName" type="text" value="Blue Lions" placeholder="Team B Name" class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white" />
+            <input id="inputCapB" type="text" value="Captain Sam" placeholder="Captain B Name" class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-300" />
+          </div>
+        </div>
+
+        <!-- Add Player Card -->
+        <div class="glass-panel rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400">3. Add Player to Pool</h2>
+            <button id="btnLoadSample" type="button" class="text-[11px] font-semibold text-indigo-400 hover:text-indigo-300 underline">Load Sample Squad</button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <input id="newPlayerName" type="text" placeholder="Player Name" class="col-span-2 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
+            <select id="newPlayerPos" class="px-2 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white">
+              <option value="FWD">FWD</option>
+              <option value="MID">MID</option>
+              <option value="DEF">DEF</option>
+              <option value="GK">GK</option>
+              <option value="FLEX">FLEX</option>
+            </select>
+          </div>
+
+          <input id="newPlayerNote" type="text" placeholder="Scouting note (e.g. 'Never stops running')" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-300" />
+
+          <div class="flex items-center gap-3">
+            <label class="flex-1 cursor-pointer px-3 py-2 rounded-lg bg-slate-900 border border-dashed border-slate-600 hover:border-emerald-400 text-xs text-slate-300 text-center transition">
+              <span id="photoLabel">Upload Photo (Optional)</span>
+              <input id="newPlayerPhoto" type="file" accept="image/*" class="hidden" />
+            </label>
+            <button id="btnAddPlayer" type="button" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs uppercase tracking-wider transition">
+              + Add
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-500">Photos auto-compress into tiny avatars so they fit inside the shareable URL.</p>
+        </div>
+      </div>
+
+      <!-- Roster Preview Table -->
+      <div class="glass-panel rounded-2xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">Draft Pool (<span id="setupPlayerCount">0</span> Players)</h3>
+          <div class="flex items-center gap-3">
+            <button id="btnClearAll" type="button" class="text-xs text-rose-400 hover:text-rose-300">Clear All</button>
+            <button id="btnStartDraft" type="button" class="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition">
+              Launch Draft Board &rarr;
+            </button>
+          </div>
+        </div>
+        <div id="setupPlayerGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: LIVE DRAFT BOARD -->
+    <section id="draftView" class="hidden space-y-6">
+      
+      <!-- Daily Schedule & Turn Banner -->
+      <div class="glass-panel rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div id="turnIndicatorBadge" class="w-12 h-12 rounded-2xl flex items-center justify-center font-black text-lg text-white shadow-lg">
+            D1
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="dayRoundText" class="text-xs font-extrabold uppercase tracking-widest text-emerald-400">DAY 1 &bull; PICK #1</span>
+              <span id="dailyOrderHint" class="text-xs text-slate-400">(Order today: Team A &rarr; Team B)</span>
+            </div>
+            <h2 id="onTheClockText" class="text-xl sm:text-2xl font-black text-white mt-0.5">Red Devils (Captain Alex) is ON THE CLOCK</h2>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btnUndoPick" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700 disabled:opacity-40">
+            Undo Last Pick
+          </button>
+          <button id="btnResetDraft" type="button" class="px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-semibold border border-rose-500/30">
+            Reset Picks
+          </button>
+        </div>
+      </div>
+
+      <!-- Daily Schedule Strip -->
+      <div id="scheduleStrip" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+
+      <!-- 3-Column Draft Arena -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- TEAM A COLUMN -->
+        <div id="colTeamA" class="lg:col-span-4 glass-panel rounded-2xl p-4 border-t-4">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 id="titleTeamA" class="text-lg font-black text-white">Team A</h3>
+              <p id="subTeamA" class="text-xs text-slate-400">Captain A</p>
+            </div>
+            <span id="countTeamA" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold text-slate-200">0</span>
+          </div>
+          <div id="rosterTeamA" class="space-y-2.5 min-h-[200px]"></div>
+        </div>
+
+        <!-- AVAILABLE POOL COLUMN -->
+        <div class="lg:col-span-4 glass-panel rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-300">Available Players (<span id="poolCount">0</span>)</h3>
+          </div>
+          <input id="searchPool" type="text" placeholder="Filter by name or position..." class="w-full px-3 py-2 mb-3 rounded-xl bg-slate-900/90 border border-slate-700 text-xs text-white" />
+          <div id="poolList" class="space-y-2.5 max-h-[600px] overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- TEAM B COLUMN -->
+        <div id="colTeamB" class="lg:col-span-4 glass-panel rounded-2xl p-4 border-t-4">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 id="titleTeamB" class="text-lg font-black text-white">Team B</h3>
+              <p id="subTeamB" class="text-xs text-slate-400">Captain B</p>
+            </div>
+            <span id="countTeamB" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold text-slate-200">0</span>
+          </div>
+          <div id="rosterTeamB" class="space-y-2.5 min-h-[200px]"></div>
+        </div>
+
+      </div>
+    </section>
+
+  </div>
+
+  <!-- HIDDEN CANVAS FOR PNG EXPORT -->
+  <canvas id="exportCanvas" class="hidden"></canvas>
+
+  <script>
+    const DEFAULT_PASSCODE = "MATCHDAY";
+    const STORAGE_KEY = "matchday_daily_draft_v2";
+    const memoryStorage = {};
+
+    function safeGetStorage(area, key) {
+      try {
+        if (area === "local" && window.localStorage) return window.localStorage.getItem(key);
+        if (area === "session" && window.sessionStorage) return window.sessionStorage.getItem(key);
+      } catch (e) {}
+      return Object.prototype.hasOwnProperty.call(memoryStorage, area + ":" + key)
+        ? memoryStorage[area + ":" + key]
+        : null;
+    }
+
+    function safeSetStorage(area, key, value) {
+      try {
+        if (area === "local" && window.localStorage) {
+          window.localStorage.setItem(key, value);
+          return;
+        }
+        if (area === "session" && window.sessionStorage) {
+          window.sessionStorage.setItem(key, value);
+          return;
+        }
+      } catch (e) {}
+      memoryStorage[area + ":" + key] = value;
+    }
+
+    let state = {
+      passcode: DEFAULT_PASSCODE,
+      eventTitle: "Sunday 7v7 Showdown",
+      kickoff: "",
+      teamA: { name: "Red Devils", captain: "Captain Alex", color: "#ef4444" },
+      teamB: { name: "Blue Lions", captain: "Captain Sam", color: "#3b82f6" },
+      players: [],
+      mode: "setup"
+    };
+
+    let pendingPhotoDataUrl = "";
+
+    function loadInitialState() {
+      const hash = window.location.hash || "";
+      if (hash.startsWith("#state=")) {
+        try {
+          const encoded = hash.slice(7);
+          const jsonStr = decodeURIComponent(escape(atob(encoded)));
+          const parsed = JSON.parse(jsonStr);
+          if (parsed && parsed.teamA && parsed.players) {
+            state = parsed;
+            if (!state.passcode) state.passcode = DEFAULT_PASSCODE;
+            saveLocal();
+            return;
+          }
+        } catch (e) {}
+      }
+
+      const saved = safeGetStorage("local", STORAGE_KEY);
+      if (saved) {
+        try {
+          state = JSON.parse(saved);
+        } catch (e) {}
+      }
+    }
+
+    function saveLocal() {
+      safeSetStorage("local", STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function unlockApp() {
+      document.getElementById("lockScreen").classList.add("hidden");
+      document.getElementById("appContainer").classList.remove("hidden");
+      syncInputsFromState();
+      render();
+      startCountdownTimer();
+    }
+
+    function initLockScreen() {
+      const form = document.getElementById("unlockForm");
+      const input = document.getElementById("passcodeInput");
+      const btn = document.getElementById("unlockBtn");
+      const err = document.getElementById("passcodeError");
+
+      const expected = ((state.passcode || DEFAULT_PASS
