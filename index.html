@@ -308,6 +308,11 @@
 
   </div>
 
+  <!-- FLASH CARD -->
+  <div id="flashModal" class="fixed inset-0 z-50 hidden bg-black/80 flex items-center justify-center p-4 cursor-pointer">
+    <div id="flashCard" class="w-72 rounded-3xl p-5 text-center shadow-2xl border-4"></div>
+  </div>
+
   <!-- PLAYER PICKER (tactics) -->
   <div id="pickerModal" class="fixed inset-0 z-40 hidden bg-black/70 flex items-center justify-center p-4">
     <div class="glass-panel rounded-2xl p-4 w-full max-w-sm max-h-[80vh] overflow-y-auto">
@@ -613,7 +618,7 @@
       return `<div class="${cls} rounded-full bg-slate-700 flex items-center justify-center text-xs font-bold text-slate-200 shrink-0">${esc(ini)}</div>`;
     }
     function playerCard(p, extra = "") {
-      return `<div class="player-card flex items-center gap-3 p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
+      return `<div data-card-id="${esc(p.id)}" class="player-card cursor-pointer flex items-center gap-3 p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
         ${avatar(p)}
         <div class="flex-1 min-w-0">
           <div class="flex items-center gap-2"><span class="text-sm font-bold text-white truncate">${esc(p.name)}</span>
@@ -634,7 +639,7 @@
     function captainCard(k) {
       const t = teamOf(k);
       if (!t.captain) return "";
-      return `<div class="flex items-center gap-3 p-2.5 rounded-xl border" style="border-color:${t.color};background:${t.color}1a">
+      return `<div data-card-id="cap${k}" class="cursor-pointer flex items-center gap-3 p-2.5 rounded-xl border" style="border-color:${t.color};background:${t.color}1a">
         ${avatar({ name: t.captain, photo: t.photo })}
         <div class="flex-1 min-w-0"><span class="text-sm font-bold text-white truncate block">${esc(t.captain)}</span>
           <span class="text-[10px] font-extrabold uppercase tracking-wider" style="color:${t.color}">Capitão</span></div></div>`;
@@ -774,7 +779,8 @@
       const cap = (k) => (teamOf(k).captain ? [{ id: "cap" + k, name: teamOf(k).captain, photo: teamOf(k).photo, pos: "CAPITÃO" }] : []);
       const A = cap("A").concat(playersFor("A")), B = cap("B").concat(playersFor("B"));
       const rows = Math.max(A.length, B.length, 1);
-      const H = 230 + rows * rowH + 70;
+      const tacTop = 230 + rows * rowH + 20, pitchW = 360, pitchH = 480;
+      const H = tacTop + 50 + pitchH + 90 + 50;
       const c = $("exportCanvas");
       c.width = W; c.height = H;
       const ctx = c.getContext("2d");
@@ -818,6 +824,37 @@
             ctx.fillText(p.pos === "FLEX" ? "" : p.pos, x + colW - 14, cy + 6); ctx.textAlign = "left";
           });
         });
+        [["A", A, pad], ["B", B, pad * 2 + colW]].forEach(([k, list, x]) => {
+          const t = teamOf(k), tac = state.tactics[k];
+          const px = x + (colW - pitchW) / 2, py = tacTop + 50;
+          ctx.textAlign = "left"; ctx.fillStyle = t.color; ctx.font = "800 24px Inter, Arial, sans-serif";
+          ctx.fillText(`Tática — ${tac.formation}`, x, tacTop + 28);
+          ctx.fillStyle = "#16a34a"; ctx.fillRect(px, py, pitchW, pitchH);
+          ctx.strokeStyle = "rgba(255,255,255,.6)"; ctx.lineWidth = 2;
+          ctx.strokeRect(px, py, pitchW, pitchH);
+          ctx.beginPath(); ctx.moveTo(px, py + pitchH / 2); ctx.lineTo(px + pitchW, py + pitchH / 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(px + pitchW / 2, py + pitchH / 2, pitchW * 0.11, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeRect(px + pitchW * 0.25, py, pitchW * 0.5, pitchH * 0.14);
+          ctx.strokeRect(px + pitchW * 0.25, py + pitchH * 0.86, pitchW * 0.5, pitchH * 0.14);
+          const byId = {};
+          list.forEach((m) => (byId[m.id] = m));
+          slotPositions(tac.formation).forEach((p, i) => {
+            const m = byId[tac.slots[i]];
+            const sx = px + (p.x / 100) * pitchW, sy = py + (p.y / 100) * pitchH - 8;
+            ctx.save(); ctx.beginPath(); ctx.arc(sx, sy, 24, 0, Math.PI * 2); ctx.clip();
+            if (m && imgs[m.id]) ctx.drawImage(imgs[m.id], sx - 24, sy - 24, 48, 48);
+            else { ctx.fillStyle = m ? "#334155" : "rgba(0,0,0,.25)"; ctx.fillRect(sx - 24, sy - 24, 48, 48); }
+            ctx.restore();
+            ctx.beginPath(); ctx.arc(sx, sy, 24, 0, Math.PI * 2); ctx.strokeStyle = "#fff"; ctx.stroke();
+            ctx.textAlign = "center"; ctx.fillStyle = "#fff"; ctx.font = "700 14px Inter, Arial, sans-serif";
+            if (m) ctx.fillText(shortName(m.name), sx, sy + 40);
+            else if (i === 0) ctx.fillText("GR", sx, sy + 5);
+          });
+          ctx.textAlign = "left"; ctx.fillStyle = "#f8fafc"; ctx.font = "700 20px Inter, Arial, sans-serif";
+          ctx.fillText(`${STYLES[tac.style][0]} • Intensidade ${INTENSITY[tac.intensity].toLowerCase()}`, x, py + pitchH + 34);
+          ctx.fillStyle = "#94a3b8"; ctx.font = "500 16px Inter, Arial, sans-serif";
+          ctx.fillText(STYLES[tac.style][1], x, py + pitchH + 60);
+        });
         ctx.textAlign = "center"; ctx.fillStyle = "#475569"; ctx.font = "500 16px Inter, Arial, sans-serif";
         ctx.fillText(`${availablePlayers().length} jogadores ainda disponíveis`, W / 2, H - 24);
         c.toBlob((blob) => {
@@ -830,6 +867,32 @@
           toast("PNG exportado");
         }, "image/png");
       });
+    }
+
+    function showFlashCard(id) {
+      let m, team = null, isCap = false;
+      if (/^cap[AB]$/.test(id)) {
+        team = id.slice(3); isCap = true;
+        m = { name: teamOf(team).captain, photo: teamOf(team).photo, note: "" };
+      } else {
+        m = state.players.find((p) => p.id === id);
+        const pk = state.picks.find((p) => p.playerId === id);
+        if (pk) team = pk.team;
+      }
+      if (!m) return;
+      const t = team ? teamOf(team) : null;
+      const color = t ? t.color : "#64748b";
+      const photo = m.photo
+        ? `<img src="${esc(m.photo)}" class="w-40 h-40 mx-auto rounded-2xl object-cover border-4 border-white/80 shadow-lg" alt="">`
+        : avatar(m, "w-40 h-40 mx-auto text-3xl border-4 border-white/80");
+      $("flashCard").style.borderColor = color;
+      $("flashCard").style.background = `linear-gradient(160deg, ${color}66, #0f172a 60%)`;
+      $("flashCard").innerHTML = `
+        ${photo}
+        <h3 class="mt-4 text-xl font-black text-white">${esc(m.name)}</h3>
+        ${m.note ? `<p class="mt-1 text-sm italic text-amber-300">“${esc(m.note)}”</p>` : `<p class="mt-1 text-sm text-slate-500">Sem alcunha</p>`}
+        <p class="mt-3 text-[11px] font-extrabold uppercase tracking-widest" style="color:${color}">${isCap ? "Capitão • " : ""}${t ? esc(t.name) : "Por escolher"}</p>`;
+      $("flashModal").classList.remove("hidden");
     }
 
     // ---------- Init ----------
@@ -926,6 +989,13 @@
         closePicker();
         commit();
       });
+      $("flashModal").addEventListener("click", () => $("flashModal").classList.add("hidden"));
+      document.addEventListener("click", (e) => {
+        if (e.target.closest("button, select, input") || e.target.closest("#pickerModal, #flashModal")) return;
+        const el = e.target.closest("[data-card-id]");
+        if (el) showFlashCard(el.dataset.cardId);
+      });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") $("flashModal").classList.add("hidden"); });
       $("btnExportPng").addEventListener("click", exportPng);
     }
 
