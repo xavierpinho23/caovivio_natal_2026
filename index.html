@@ -481,14 +481,16 @@
       if (!state.info) state.info = { where: "", when: "", address: "" };
       if (!state.tactics) state.tactics = {};
       ["A", "B"].forEach((k) => {
-        const t = state.tactics[k] = Object.assign({ formation: "2-3-1", style: "balanced", intensity: "med", slots: [] }, state.tactics[k]);
-        while (t.slots.length < 7) t.slots.push(null);
-        if (!FORMATIONS[t.formation]) t.formation = "2-3-1";
+        const t = state.tactics[k] = Object.assign({ formation: "1-2-1", style: "balanced", intensity: "med", slots: [] }, state.tactics[k]);
+        if (!FORMATIONS[t.formation]) { t.formation = "1-2-1"; t.slots = []; }
+        t.slots = t.slots.slice(0, 5);
+        while (t.slots.length < 5) t.slots.push(null);
       });
     }
 
     // ---------- Tactics ----------
-    const FORMATIONS = { "2-3-1": [2, 3, 1], "3-2-1": [3, 2, 1], "2-2-2": [2, 2, 2], "3-1-2": [3, 1, 2], "1-3-2": [1, 3, 2] };
+    // Futebol de 5: guarda-redes + 4 jogadores de campo.
+    const FORMATIONS = { "1-2-1": [1, 2, 1], "2-2": [2, 2], "2-1-1": [2, 1, 1], "1-1-2": [1, 1, 2], "3-1": [3, 1] };
     const STYLES = {
       poss: ["Posse de bola", "Passe curto e paciente, construir desde trás."],
       counter: ["Contra-ataque", "Defender compacto e sair rápido em transição."],
@@ -499,9 +501,10 @@
 
     function slotPositions(formation) {
       const pos = [{ x: 50, y: 88 }];
-      [70, 46, 22].forEach((y, i) => {
-        const n = FORMATIONS[formation][i];
-        for (let j = 0; j < n; j++) pos.push({ x: ((j + 1) * 100) / (n + 1), y });
+      const lines = FORMATIONS[formation];
+      const ys = lines.length === 2 ? [66, 30] : [70, 48, 24];
+      lines.forEach((n, i) => {
+        for (let j = 0; j < n; j++) pos.push({ x: ((j + 1) * 100) / (n + 1), y: ys[i] });
       });
       return pos;
     }
