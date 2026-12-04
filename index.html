@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-PT">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Matchday Daily Photo Draft</title>
+  <title>Cãovivio Natal 2026</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="players-data.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
     body {
@@ -44,27 +45,26 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
         </svg>
       </div>
-      <h1 class="text-2xl font-extrabold tracking-tight text-white mb-2">Matchday Draft Room</h1>
-      <p class="text-sm text-slate-400 mb-6">Enter the draft passcode shared by your Commissioner to view the board or make your pick.</p>
+      <h1 class="text-2xl font-extrabold tracking-tight text-white mb-2">Cãovivio Natal 2026</h1>
+      <p class="text-sm text-slate-400 mb-6">Introduz a palavra-passe partilhada pelo organizador para ver o quadro ou fazer a tua escolha.</p>
       
       <form id="unlockForm" class="space-y-4">
         <input 
           type="text" 
           id="passcodeInput" 
-          placeholder="Enter passcode..." 
+          placeholder="Palavra-passe..." 
           autocomplete="off"
           class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-center text-lg font-bold tracking-widest text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
         />
-        <p id="passcodeError" class="text-xs text-rose-400 font-medium hidden">Incorrect passcode. Try again.</p>
+        <p id="passcodeError" class="text-xs text-rose-400 font-medium hidden">Palavra-passe incorreta. Tenta novamente.</p>
         <button 
           type="submit" 
           id="unlockBtn"
           class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm uppercase tracking-wider transition shadow-lg shadow-emerald-500/20"
         >
-          Unlock Draft Board
+          Entrar
         </button>
       </form>
-      <p class="text-[11px] text-slate-500 mt-5">Default passcode: <span class="font-mono text-slate-400">MATCHDAY</span></p>
     </div>
   </div>
 
@@ -76,31 +76,32 @@
       <div>
         <div class="flex items-center gap-2.5">
           <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-            Daily Alternating Draft
+            Draft
           </span>
           <span id="countdownBadge" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">
-            Kickoff in --
+            Início em --
           </span>
         </div>
-        <h1 id="headerTitle" class="text-2xl sm:text-3xl font-black tracking-tight text-white mt-1">Matchday Draft Hub</h1>
+        <h1 id="headerTitle" class="text-2xl sm:text-3xl font-black tracking-tight text-white mt-1">Cãovivio Natal 2026</h1>
+        <p id="infoLine" class="text-xs text-slate-400 mt-1"></p>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
         <button id="btnToggleMode" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition">
-          Edit Setup
+          Editar Configuração
         </button>
         <button id="btnCopyLink" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-lg shadow-indigo-600/20 transition flex items-center gap-1.5">
-          <span>Copy Share Link</span>
+          <span>Copiar Link</span>
         </button>
         <button id="btnExportPng" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold shadow-lg shadow-emerald-500/20 transition">
-          Export PNG
+          Exportar PNG
         </button>
       </div>
     </header>
 
     <!-- TOAST NOTIFICATION -->
     <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl bg-slate-900 border border-emerald-500/50 text-emerald-300 text-sm font-semibold shadow-2xl">
-      Copied!
+      Copiado!
     </div>
 
     <!-- VIEW 1: SETUP SCREEN -->
@@ -109,89 +110,102 @@
         
         <!-- General & Passcode Settings -->
         <div class="glass-panel rounded-2xl p-5 space-y-4">
-          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400">1. Match & Security Settings</h2>
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400">1. Evento e Segurança</h2>
           
           <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Event / Match Title</label>
-            <input id="inputEventTitle" type="text" value="Sunday 7v7 Showdown" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Título do Evento</label>
+            <input id="inputEventTitle" type="text" value="Cãovivio Natal 2026" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Kickoff Date & Time (Optional)</label>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Data e Hora de Início (opcional)</label>
             <input id="inputKickoff" type="datetime-local" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Room Passcode</label>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Onde</label>
+            <input id="inputWhere" type="text" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Quando</label>
+            <input id="inputWhen" type="text" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Morada</label>
+            <input id="inputAddress" type="text" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Palavra-passe</label>
             <input id="inputPasscode" type="text" value="MATCHDAY" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm font-mono uppercase text-emerald-400" />
-            <p class="text-[11px] text-slate-500 mt-1">Encoded into your share link so only people with this code can enter.</p>
+            <p class="text-[11px] text-slate-500 mt-1">Incluída no link partilhado, para que só quem tem o código possa entrar.</p>
           </div>
         </div>
 
         <!-- Team A & Team B Settings -->
         <div class="glass-panel rounded-2xl p-5 space-y-4">
-          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400">2. Teams & Captains</h2>
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400">2. Equipas e Capitães</h2>
           
           <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2.5">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-slate-400 uppercase">Team A (Picks 1st on Day 1)</span>
+              <span class="text-xs font-bold text-slate-400 uppercase">Equipa A (escolhe primeiro no Dia 1)</span>
               <input id="inputColorA" type="color" value="#ef4444" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0" />
             </div>
-            <input id="inputTeamAName" type="text" value="Red Devils" placeholder="Team A Name" class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white" />
-            <input id="inputCapA" type="text" value="Captain Alex" placeholder="Captain A Name" class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-300" />
+            <input id="inputTeamAName" type="text" value="Equipa A" placeholder="Nome da Equipa A" class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white" />
+            <input id="inputCapA" type="text" value="Eduardo Barroco Melo" placeholder="Nome do Capitão A" class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-300" />
           </div>
 
           <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2.5">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-slate-400 uppercase">Team B (Picks 1st on Day 2)</span>
+              <span class="text-xs font-bold text-slate-400 uppercase">Equipa B (escolhe primeiro no Dia 2)</span>
               <input id="inputColorB" type="color" value="#3b82f6" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0" />
             </div>
-            <input id="inputTeamBName" type="text" value="Blue Lions" placeholder="Team B Name" class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white" />
-            <input id="inputCapB" type="text" value="Captain Sam" placeholder="Captain B Name" class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-300" />
+            <input id="inputTeamBName" type="text" value="Equipa B" placeholder="Nome da Equipa B" class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white" />
+            <input id="inputCapB" type="text" value="Carlos Braz" placeholder="Nome do Capitão B" class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-300" />
           </div>
         </div>
 
         <!-- Add Player Card -->
         <div class="glass-panel rounded-2xl p-5 space-y-3">
           <div class="flex items-center justify-between">
-            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400">3. Add Player to Pool</h2>
-            <button id="btnLoadSample" type="button" class="text-[11px] font-semibold text-indigo-400 hover:text-indigo-300 underline">Load Sample Squad</button>
+            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400">3. Adicionar Jogador</h2>
+            <button id="btnLoadSample" type="button" class="text-[11px] font-semibold text-indigo-400 hover:text-indigo-300 underline">Repor Jogadores</button>
           </div>
 
           <div class="grid grid-cols-3 gap-2">
-            <input id="newPlayerName" type="text" placeholder="Player Name" class="col-span-2 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
+            <input id="newPlayerName" type="text" placeholder="Nome do Jogador" class="col-span-2 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white" />
             <select id="newPlayerPos" class="px-2 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white">
+              <option value="FLEX">FLEX</option>
               <option value="FWD">FWD</option>
               <option value="MID">MID</option>
               <option value="DEF">DEF</option>
               <option value="GK">GK</option>
-              <option value="FLEX">FLEX</option>
             </select>
           </div>
 
-          <input id="newPlayerNote" type="text" placeholder="Scouting note (e.g. 'Never stops running')" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-300" />
+          <input id="newPlayerNote" type="text" placeholder="Nota de scouting / alcunha" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-300" />
 
           <div class="flex items-center gap-3">
             <label class="flex-1 cursor-pointer px-3 py-2 rounded-lg bg-slate-900 border border-dashed border-slate-600 hover:border-emerald-400 text-xs text-slate-300 text-center transition">
-              <span id="photoLabel">Upload Photo (Optional)</span>
+              <span id="photoLabel">Carregar Foto (opcional)</span>
               <input id="newPlayerPhoto" type="file" accept="image/*" class="hidden" />
             </label>
             <button id="btnAddPlayer" type="button" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs uppercase tracking-wider transition">
-              + Add
+              + Adicionar
             </button>
           </div>
-          <p class="text-[11px] text-slate-500">Photos auto-compress into tiny avatars so they fit inside the shareable URL.</p>
+          <p class="text-[11px] text-slate-500">As fotos são comprimidas em miniaturas para caberem no link partilhável.</p>
         </div>
       </div>
 
       <!-- Roster Preview Table -->
       <div class="glass-panel rounded-2xl p-5">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">Draft Pool (<span id="setupPlayerCount">0</span> Players)</h3>
+          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300">Jogadores (<span id="setupPlayerCount">0</span>)</h3>
           <div class="flex items-center gap-3">
-            <button id="btnClearAll" type="button" class="text-xs text-rose-400 hover:text-rose-300">Clear All</button>
+            <button id="btnClearAll" type="button" class="text-xs text-rose-400 hover:text-rose-300">Limpar Tudo</button>
             <button id="btnStartDraft" type="button" class="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition">
-              Launch Draft Board &rarr;
+              Abrir Quadro do Draft &rarr;
             </button>
           </div>
         </div>
@@ -210,19 +224,19 @@
           </div>
           <div>
             <div class="flex items-center gap-2">
-              <span id="dayRoundText" class="text-xs font-extrabold uppercase tracking-widest text-emerald-400">DAY 1 &bull; PICK #1</span>
-              <span id="dailyOrderHint" class="text-xs text-slate-400">(Order today: Team A &rarr; Team B)</span>
+              <span id="dayRoundText" class="text-xs font-extrabold uppercase tracking-widest text-emerald-400">DIA 1 &bull; ESCOLHA #1</span>
+              <span id="dailyOrderHint" class="text-xs text-slate-400">(Ordem hoje: Equipa A &rarr; Equipa B)</span>
             </div>
-            <h2 id="onTheClockText" class="text-xl sm:text-2xl font-black text-white mt-0.5">Red Devils (Captain Alex) is ON THE CLOCK</h2>
+            <h2 id="onTheClockText" class="text-xl sm:text-2xl font-black text-white mt-0.5"></h2>
           </div>
         </div>
 
         <div class="flex items-center gap-2">
           <button id="btnUndoPick" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700 disabled:opacity-40">
-            Undo Last Pick
+            Anular Última Escolha
           </button>
           <button id="btnResetDraft" type="button" class="px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-semibold border border-rose-500/30">
-            Reset Picks
+            Repor Escolhas
           </button>
         </div>
       </div>
@@ -237,8 +251,8 @@
         <div id="colTeamA" class="lg:col-span-4 glass-panel rounded-2xl p-4 border-t-4">
           <div class="flex items-center justify-between mb-3">
             <div>
-              <h3 id="titleTeamA" class="text-lg font-black text-white">Team A</h3>
-              <p id="subTeamA" class="text-xs text-slate-400">Captain A</p>
+              <h3 id="titleTeamA" class="text-lg font-black text-white">Equipa A</h3>
+              <p id="subTeamA" class="text-xs text-slate-400">Capitão A</p>
             </div>
             <span id="countTeamA" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold text-slate-200">0</span>
           </div>
@@ -248,9 +262,9 @@
         <!-- AVAILABLE POOL COLUMN -->
         <div class="lg:col-span-4 glass-panel rounded-2xl p-4">
           <div class="flex items-center justify-between mb-3">
-            <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-300">Available Players (<span id="poolCount">0</span>)</h3>
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-300">Jogadores Disponíveis (<span id="poolCount">0</span>)</h3>
           </div>
-          <input id="searchPool" type="text" placeholder="Filter by name or position..." class="w-full px-3 py-2 mb-3 rounded-xl bg-slate-900/90 border border-slate-700 text-xs text-white" />
+          <input id="searchPool" type="text" placeholder="Filtrar por nome ou posição..." class="w-full px-3 py-2 mb-3 rounded-xl bg-slate-900/90 border border-slate-700 text-xs text-white" />
           <div id="poolList" class="space-y-2.5 max-h-[600px] overflow-y-auto pr-1"></div>
         </div>
 
@@ -258,8 +272,8 @@
         <div id="colTeamB" class="lg:col-span-4 glass-panel rounded-2xl p-4 border-t-4">
           <div class="flex items-center justify-between mb-3">
             <div>
-              <h3 id="titleTeamB" class="text-lg font-black text-white">Team B</h3>
-              <p id="subTeamB" class="text-xs text-slate-400">Captain B</p>
+              <h3 id="titleTeamB" class="text-lg font-black text-white">Equipa B</h3>
+              <p id="subTeamB" class="text-xs text-slate-400">Capitão B</p>
             </div>
             <span id="countTeamB" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold text-slate-200">0</span>
           </div>
@@ -276,7 +290,7 @@
 
   <script>
     const DEFAULT_PASSCODE = "MATCHDAY";
-    const STORAGE_KEY = "matchday_daily_draft_v2";
+    const STORAGE_KEY = "caovivio_natal_2026_v1";
     const memoryStorage = {};
 
     function safeGetStorage(area, key) {
@@ -303,14 +317,23 @@
       memoryStorage[area + ":" + key] = value;
     }
 
+    const DEFAULT_INFO = {
+      where: "Porto, Indoor Soccer Arca d'Água, futebol de 5, sintético",
+      when: "19 de Dezembro - Manhã, 10-12h*",
+      address: "R. de Nove de Abril 912, Porto, Portugal"
+    };
+    const CAP_PHOTOS = window.CAPTAIN_PHOTOS || {};
+
     let state = {
       passcode: DEFAULT_PASSCODE,
-      eventTitle: "Sunday 7v7 Showdown",
-      kickoff: "",
-      teamA: { name: "Red Devils", captain: "Captain Alex", color: "#ef4444" },
-      teamB: { name: "Blue Lions", captain: "Captain Sam", color: "#3b82f6" },
-      players: [],
-      mode: "setup"
+      eventTitle: "Cãovivio Natal 2026",
+      kickoff: "2026-12-19T10:00",
+      info: Object.assign({}, DEFAULT_INFO),
+      teamA: { name: "Equipa A", captain: "Eduardo Barroco Melo", color: "#ef4444", photo: CAP_PHOTOS["Eduardo Barroco de Melo"] || "" },
+      teamB: { name: "Equipa B", captain: "Carlos Braz", color: "#3b82f6", photo: CAP_PHOTOS["Carlos Braz"] || "" },
+      players: (window.DEFAULT_PLAYERS || []).map((p) => Object.assign({}, p)),
+      picks: [],
+      mode: "draft"
     };
 
     let pendingPhotoDataUrl = "";
@@ -411,17 +434,21 @@
     function normalizeState() {
       if (!Array.isArray(state.players)) state.players = [];
       if (!Array.isArray(state.picks)) state.picks = [];
-      if (!state.teamA) state.teamA = { name: "Team A", captain: "", color: "#ef4444" };
-      if (!state.teamB) state.teamB = { name: "Team B", captain: "", color: "#3b82f6" };
+      if (!state.teamA) state.teamA = { name: "Equipa A", captain: "", color: "#ef4444" };
+      if (!state.teamB) state.teamB = { name: "Equipa B", captain: "", color: "#3b82f6" };
       if (!state.passcode) state.passcode = DEFAULT_PASSCODE;
-      if (!state.mode) state.mode = "setup";
+      if (!state.mode) state.mode = "draft";
       if (state.kickoff == null) state.kickoff = "";
+      if (!state.info) state.info = { where: "", when: "", address: "" };
     }
 
     // ---------- Inputs <-> state ----------
     function syncInputsFromState() {
       $("inputEventTitle").value = state.eventTitle || "";
       $("inputKickoff").value = state.kickoff || "";
+      $("inputWhere").value = state.info.where || "";
+      $("inputWhen").value = state.info.when || "";
+      $("inputAddress").value = state.info.address || "";
       $("inputPasscode").value = state.passcode || "";
       $("inputTeamAName").value = state.teamA.name;
       $("inputCapA").value = state.teamA.captain;
@@ -433,9 +460,10 @@
     function syncStateFromInputs() {
       state.eventTitle = $("inputEventTitle").value.trim();
       state.kickoff = $("inputKickoff").value;
+      state.info = { where: $("inputWhere").value.trim(), when: $("inputWhen").value.trim(), address: $("inputAddress").value.trim() };
       state.passcode = $("inputPasscode").value.trim() || DEFAULT_PASSCODE;
-      state.teamA = { name: $("inputTeamAName").value.trim() || "Team A", captain: $("inputCapA").value.trim(), color: $("inputColorA").value };
-      state.teamB = { name: $("inputTeamBName").value.trim() || "Team B", captain: $("inputCapB").value.trim(), color: $("inputColorB").value };
+      state.teamA = { name: $("inputTeamAName").value.trim() || "Equipa A", captain: $("inputCapA").value.trim(), color: $("inputColorA").value, photo: state.teamA.photo };
+      state.teamB = { name: $("inputTeamBName").value.trim() || "Equipa B", captain: $("inputCapB").value.trim(), color: $("inputColorB").value, photo: state.teamB.photo };
       const cur = state.passcode.toUpperCase();
       safeSetStorage("session", "matchday_auth", cur);
     }
@@ -475,7 +503,7 @@
         ${avatar(p)}
         <div class="flex-1 min-w-0">
           <div class="flex items-center gap-2"><span class="text-sm font-bold text-white truncate">${esc(p.name)}</span>
-            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${POS_COLORS[p.pos] || POS_COLORS.FLEX}">${esc(p.pos)}</span></div>
+            ${p.pos && p.pos !== "FLEX" ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${POS_COLORS[p.pos] || POS_COLORS.FLEX}">${esc(p.pos)}</span>` : ""}</div>
           ${p.note ? `<div class="text-[11px] text-slate-400 truncate">${esc(p.note)}</div>` : ""}
         </div>${extra}</div>`;
     }
@@ -485,8 +513,17 @@
       const taken = new Set(state.picks.map((p) => p.playerId));
       $("setupPlayerGrid").innerHTML = state.players.length
         ? state.players.map((p) => playerCard(p, taken.has(p.id) ? "" :
-            `<button data-del="${p.id}" class="text-rose-400 hover:text-rose-300 text-lg leading-none px-1" title="Remove">&times;</button>`)).join("")
-        : `<p class="text-xs text-slate-500 col-span-full">No players yet. Add some or load the sample squad.</p>`;
+            `<button data-del="${p.id}" class="text-rose-400 hover:text-rose-300 text-lg leading-none px-1" title="Remover">&times;</button>`)).join("")
+        : `<p class="text-xs text-slate-500 col-span-full">Ainda sem jogadores. Adiciona alguns ou repõe a lista original.</p>`;
+    }
+
+    function captainCard(k) {
+      const t = teamOf(k);
+      if (!t.captain) return "";
+      return `<div class="flex items-center gap-3 p-2.5 rounded-xl border" style="border-color:${t.color};background:${t.color}1a">
+        ${avatar({ name: t.captain, photo: t.photo })}
+        <div class="flex-1 min-w-0"><span class="text-sm font-bold text-white truncate block">${esc(t.captain)}</span>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider" style="color:${t.color}">Capitão</span></div></div>`;
     }
 
     function renderDraft() {
@@ -500,17 +537,17 @@
       $("turnIndicatorBadge").textContent = "D" + info.day;
       $("turnIndicatorBadge").style.backgroundColor = cur.color;
       if (done && total > 0) {
-        $("dayRoundText").textContent = "DRAFT COMPLETE";
+        $("dayRoundText").textContent = "DRAFT CONCLUÍDO";
         $("dailyOrderHint").textContent = "";
-        $("onTheClockText").textContent = "All players drafted. See you on matchday!";
+        $("onTheClockText").textContent = "Todos os jogadores foram escolhidos. Vemo-nos no jogo!";
       } else if (total === 0) {
-        $("dayRoundText").textContent = "NO PLAYERS";
+        $("dayRoundText").textContent = "SEM JOGADORES";
         $("dailyOrderHint").textContent = "";
-        $("onTheClockText").textContent = "Add players in setup to begin";
+        $("onTheClockText").textContent = "Adiciona jogadores na configuração para começar";
       } else {
-        $("dayRoundText").textContent = `DAY ${info.day} • PICK #${info.pick}`;
-        $("dailyOrderHint").textContent = `(Order today: ${info.firstIsA ? A.name + " → " + B.name : B.name + " → " + A.name})`;
-        $("onTheClockText").textContent = `${cur.name}${cur.captain ? " (" + cur.captain + ")" : ""} is ON THE CLOCK`;
+        $("dayRoundText").textContent = `DIA ${info.day} • ESCOLHA #${info.pick}`;
+        $("dailyOrderHint").textContent = `(Ordem hoje: ${info.firstIsA ? A.name + " → " + B.name : B.name + " → " + A.name})`;
+        $("onTheClockText").textContent = `É a vez de ${cur.name}${cur.captain ? " (" + cur.captain + ")" : ""}`;
       }
 
       // schedule strip: current day plus next 4 picks
@@ -522,7 +559,7 @@
         const p1 = (d - 1) * 2 + 1;
         const active = d === info.day && !done;
         strip += `<div class="shrink-0 px-3 py-2 rounded-xl border text-[11px] ${active ? "border-emerald-500/60 bg-emerald-500/10" : "border-slate-800 bg-slate-900/60"}">
-          <div class="font-extrabold uppercase tracking-wider ${active ? "text-emerald-400" : "text-slate-400"}">Day ${d}</div>
+          <div class="font-extrabold uppercase tracking-wider ${active ? "text-emerald-400" : "text-slate-400"}">Dia ${d}</div>
           <div class="text-slate-300">#${p1} <span style="color:${f.color}">${esc(f.name)}</span> · #${p1 + 1} <span style="color:${s.color}">${esc(s.name)}</span></div></div>`;
       }
       $("scheduleStrip").innerHTML = strip;
@@ -531,22 +568,22 @@
         const t = teamOf(k);
         $("title" + "Team" + k).textContent = t.name;
         $("title" + "Team" + k).style.color = t.color;
-        $("subTeam" + k).textContent = t.captain ? "Captain: " + t.captain : "";
+        $("subTeam" + k).textContent = t.captain ? "Capitão: " + t.captain : "";
         $("colTeam" + k).style.borderTopColor = t.color;
         const roster = playersFor(k);
         $("countTeam" + k).textContent = roster.length;
-        $("rosterTeam" + k).innerHTML = roster.length
+        $("rosterTeam" + k).innerHTML = captainCard(k) + (roster.length
           ? roster.map((p) => playerCard(p)).join("")
-          : `<p class="text-xs text-slate-500">No picks yet.</p>`;
+          : `<p class="text-xs text-slate-500">Ainda sem escolhas.</p>`);
       });
 
       const q = $("searchPool").value.trim().toLowerCase();
       const avail = availablePlayers();
-      const list = avail.filter((p) => !q || p.name.toLowerCase().includes(q) || p.pos.toLowerCase().includes(q));
+      const list = avail.filter((p) => !q || p.name.toLowerCase().includes(q) || (p.note || "").toLowerCase().includes(q) || p.pos.toLowerCase().includes(q));
       $("poolCount").textContent = avail.length;
       $("poolList").innerHTML = list.length
-        ? list.map((p) => playerCard(p, `<button data-draft="${p.id}" ${done ? "disabled" : ""} class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold uppercase text-slate-950 disabled:opacity-40" style="background:${cur.color}">Draft</button>`)).join("")
-        : `<p class="text-xs text-slate-500">${avail.length ? "No matches." : "Pool is empty."}</p>`;
+        ? list.map((p) => playerCard(p, `<button data-draft="${p.id}" ${done ? "disabled" : ""} class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold uppercase text-slate-950 disabled:opacity-40" style="background:${cur.color}">Escolher</button>`)).join("")
+        : `<p class="text-xs text-slate-500">${avail.length ? "Sem resultados." : "Já não há jogadores disponíveis."}</p>`;
       $("btnUndoPick").disabled = state.picks.length === 0;
     }
 
@@ -554,8 +591,11 @@
       const setup = state.mode === "setup";
       $("setupView").classList.toggle("hidden", !setup);
       $("draftView").classList.toggle("hidden", setup);
-      $("btnToggleMode").textContent = setup ? "View Draft Board" : "Edit Setup";
-      $("headerTitle").textContent = state.eventTitle || "Matchday Draft Hub";
+      $("btnToggleMode").textContent = setup ? "Ver Quadro do Draft" : "Editar Configuração";
+      $("headerTitle").textContent = state.eventTitle || "Cãovivio Natal 2026";
+      const i = state.info || {};
+      $("infoLine").innerHTML = [["Onde", i.where], ["Quando", i.when], ["Morada", i.address]]
+        .filter((x) => x[1]).map((x) => `<span class="font-bold text-slate-300">${x[0]}:</span> ${esc(x[1])}`).join("<br>");
       if (setup) renderSetup(); else renderDraft();
       updateCountdown();
     }
@@ -568,9 +608,9 @@
       if (isNaN(t)) { el.classList.add("hidden"); return; }
       el.classList.remove("hidden");
       const diff = t - Date.now();
-      if (diff <= 0) { el.textContent = "Kickoff time reached!"; return; }
+      if (diff <= 0) { el.textContent = "Hora de começar!"; return; }
       const d = Math.floor(diff / 864e5), h = Math.floor(diff / 36e5) % 24, m = Math.floor(diff / 6e4) % 60, s = Math.floor(diff / 1e3) % 60;
-      el.textContent = `Kickoff in ${d}d ${h}h ${m}m ${s}s`;
+      el.textContent = `Início em ${d}d ${h}h ${m}m ${s}s`;
     }
     function startCountdownTimer() {
       clearInterval(countdownTimer);
@@ -616,7 +656,8 @@
     function exportPng() {
       syncStateFromInputsIfSetup();
       const W = 1080, rowH = 64, pad = 40;
-      const A = playersFor("A"), B = playersFor("B");
+      const cap = (k) => (teamOf(k).captain ? [{ id: "cap" + k, name: teamOf(k).captain, photo: teamOf(k).photo, pos: "CAPITÃO" }] : []);
+      const A = cap("A").concat(playersFor("A")), B = cap("B").concat(playersFor("B"));
       const rows = Math.max(A.length, B.length, 1);
       const H = 230 + rows * rowH + 70;
       const c = $("exportCanvas");
@@ -624,16 +665,17 @@
       const ctx = c.getContext("2d");
       ctx.fillStyle = "#0b0f19"; ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = "#fff"; ctx.font = "900 44px Inter, Arial, sans-serif"; ctx.textAlign = "center";
-      ctx.fillText(state.eventTitle || "Matchday Draft", W / 2, 70);
+      ctx.fillText(state.eventTitle || "Cãovivio Natal 2026", W / 2, 70);
 
       const n = state.picks.length, info = pickInfo(n);
       const done = n >= state.players.length && n > 0;
       ctx.font = "700 24px Inter, Arial, sans-serif"; ctx.fillStyle = "#34d399";
       const cur = teamOf(info.team);
-      ctx.fillText(done ? "Draft complete" : `Day ${info.day} • Pick #${info.pick} • ${cur.name} on the clock`, W / 2, 112);
-      if (state.kickoff && !isNaN(new Date(state.kickoff))) {
-        ctx.fillStyle = "#94a3b8"; ctx.font = "500 20px Inter, Arial, sans-serif";
-        ctx.fillText("Kickoff: " + new Date(state.kickoff).toLocaleString(), W / 2, 144);
+      ctx.fillText(done ? "Draft concluído" : `Dia ${info.day} • Escolha #${info.pick} • Vez de ${cur.name}`, W / 2, 112);
+      const where = state.info && [state.info.when, state.info.address].filter(Boolean).join(" — ");
+      if (where) {
+        ctx.fillStyle = "#94a3b8"; ctx.font = "500 18px Inter, Arial, sans-serif";
+        ctx.fillText(where, W / 2, 144);
       }
 
       const colW = (W - pad * 3) / 2;
@@ -658,31 +700,22 @@
             ctx.fillStyle = "#f8fafc"; ctx.font = "700 22px Inter, Arial, sans-serif";
             ctx.fillText(p.name, x + 64, cy + 8);
             ctx.fillStyle = "#94a3b8"; ctx.font = "700 16px Inter, Arial, sans-serif"; ctx.textAlign = "right";
-            ctx.fillText(p.pos, x + colW - 14, cy + 6); ctx.textAlign = "left";
+            ctx.fillText(p.pos === "FLEX" ? "" : p.pos, x + colW - 14, cy + 6); ctx.textAlign = "left";
           });
         });
         ctx.textAlign = "center"; ctx.fillStyle = "#475569"; ctx.font = "500 16px Inter, Arial, sans-serif";
-        ctx.fillText(`${availablePlayers().length} players still available`, W / 2, H - 24);
+        ctx.fillText(`${availablePlayers().length} jogadores ainda disponíveis`, W / 2, H - 24);
         c.toBlob((blob) => {
-          if (!blob) { toast("Export failed"); return; }
+          if (!blob) { toast("Falha ao exportar"); return; }
           const a = document.createElement("a");
           a.href = URL.createObjectURL(blob);
-          a.download = "matchday-draft.png";
+          a.download = "caovivio-natal-2026-draft.png";
           document.body.appendChild(a); a.click(); a.remove();
           setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-          toast("PNG exported");
+          toast("PNG exportado");
         }, "image/png");
       });
     }
-
-    const SAMPLE = [
-      ["Leo Santos", "FWD", "Clinical finisher"], ["Mika Tanaka", "MID", "Engine room"],
-      ["Dani Ruiz", "DEF", "Wall at the back"], ["Omar Haddad", "GK", "Great reflexes"],
-      ["Jonas Berg", "FLEX", "Plays anywhere"], ["Tiago Pinto", "FWD", "Pace to burn"],
-      ["Ravi Patel", "MID", "Sharp passer"], ["Luca Rossi", "DEF", "Reads the game"],
-      ["Sven Olsen", "MID", "Never stops running"], ["Caleb Okoro", "FWD", "Aerial threat"],
-      ["Hugo Martin", "DEF", "Tough tackler"], ["Yuri Volkov", "GK", "Commands the box"]
-    ];
 
     // ---------- Init ----------
     function bindEvents() {
@@ -693,37 +726,39 @@
         commit();
       });
       $("btnStartDraft").addEventListener("click", () => {
-        if (state.players.length < 2) { toast("Add at least 2 players first"); return; }
+        if (state.players.length < 2) { toast("Adiciona pelo menos 2 jogadores"); return; }
         syncStateFromInputs();
         state.mode = "draft";
         commit();
       });
-      ["inputEventTitle", "inputKickoff", "inputPasscode", "inputTeamAName", "inputCapA", "inputColorA", "inputTeamBName", "inputCapB", "inputColorB"]
-        .forEach((id) => $(id).addEventListener("input", () => { syncStateFromInputs(); saveLocal(); $("headerTitle").textContent = state.eventTitle || "Matchday Draft Hub"; updateCountdown(); }));
+      ["inputEventTitle", "inputKickoff", "inputWhere", "inputWhen", "inputAddress", "inputPasscode", "inputTeamAName", "inputCapA", "inputColorA", "inputTeamBName", "inputCapB", "inputColorB"]
+        .forEach((id) => $(id).addEventListener("input", () => { syncStateFromInputs(); saveLocal(); render(); }));
 
       $("newPlayerPhoto").addEventListener("change", async (e) => {
         const f = e.target.files && e.target.files[0];
         if (!f) return;
-        $("photoLabel").textContent = "Processing...";
+        $("photoLabel").textContent = "A processar...";
         pendingPhotoDataUrl = await compressImage(f);
-        $("photoLabel").textContent = pendingPhotoDataUrl ? "Photo ready ✓" : "Photo failed";
+        $("photoLabel").textContent = pendingPhotoDataUrl ? "Foto pronta ✓" : "Falha na foto";
       });
       $("btnAddPlayer").addEventListener("click", () => {
         const name = $("newPlayerName").value.trim();
-        if (!name) { toast("Enter a player name"); return; }
+        if (!name) { toast("Indica o nome do jogador"); return; }
         state.players.push({ id: uid(), name, pos: $("newPlayerPos").value, note: $("newPlayerNote").value.trim(), photo: pendingPhotoDataUrl });
         pendingPhotoDataUrl = "";
         $("newPlayerName").value = ""; $("newPlayerNote").value = ""; $("newPlayerPhoto").value = "";
-        $("photoLabel").textContent = "Upload Photo (Optional)";
+        $("photoLabel").textContent = "Carregar Foto (opcional)";
         commit();
       });
       $("newPlayerName").addEventListener("keydown", (e) => { if (e.key === "Enter") $("btnAddPlayer").click(); });
       $("btnLoadSample").addEventListener("click", () => {
-        SAMPLE.forEach(([name, pos, note]) => state.players.push({ id: uid(), name, pos, note, photo: "" }));
+        if (!confirm("Repor a lista original de jogadores? As escolhas atuais serão apagadas.")) return;
+        state.players = (window.DEFAULT_PLAYERS || []).map((p) => Object.assign({}, p));
+        state.picks = [];
         commit();
       });
       $("btnClearAll").addEventListener("click", () => {
-        if (!state.players.length || !confirm("Remove all players and picks?")) return;
+        if (!state.players.length || !confirm("Remover todos os jogadores e escolhas?")) return;
         state.players = []; state.picks = [];
         commit();
       });
@@ -741,7 +776,7 @@
       $("searchPool").addEventListener("input", renderDraft);
       $("btnUndoPick").addEventListener("click", () => { state.picks.pop(); commit(); });
       $("btnResetDraft").addEventListener("click", () => {
-        if (!state.picks.length || !confirm("Reset all picks?")) return;
+        if (!state.picks.length || !confirm("Repor todas as escolhas?")) return;
         state.picks = [];
         commit();
       });
@@ -750,7 +785,7 @@
         const url = buildShareUrl();
         try { history.replaceState(null, "", url); } catch (e) {}
         const ok = await copyText(url);
-        toast(ok ? "Share link copied!" : "Couldn't copy — copy it from the address bar");
+        toast(ok ? "Link copiado!" : "Não foi possível copiar — copia-o da barra de endereço");
       });
       $("btnExportPng").addEventListener("click", exportPng);
     }
