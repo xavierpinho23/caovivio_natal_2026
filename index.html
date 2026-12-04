@@ -377,6 +377,18 @@
 
     let pendingPhotoDataUrl = "";
 
+    // Links antigos podem não ter alcunhas/fotos entretanto adicionadas aos valores por defeito.
+    function fillFromDefaults(s) {
+      const byName = {};
+      (window.DEFAULT_PLAYERS || []).forEach((d) => (byName[d.name] = d));
+      (s.players || []).forEach((p) => {
+        const d = byName[p.name];
+        if (!d) return;
+        if (!p.note && d.note) p.note = d.note;
+        if (!p.photo && d.photo) p.photo = d.photo;
+      });
+    }
+
     function loadInitialState() {
       const hash = window.location.hash || "";
       if (hash.startsWith("#state=")) {
@@ -386,6 +398,7 @@
           const parsed = JSON.parse(jsonStr);
           if (parsed && parsed.teamA && parsed.players) {
             state = parsed;
+            fillFromDefaults(state);
             if (!state.passcode) state.passcode = DEFAULT_PASSCODE;
             saveLocal();
             return;
