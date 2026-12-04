@@ -33,6 +33,23 @@
     .animate-shake {
       animation: shake 0.25s ease-in-out 2;
     }
+    .pitch {
+      position: relative;
+      aspect-ratio: 3 / 4;
+      max-width: 340px;
+      margin: 0 auto;
+      border-radius: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      background:
+        linear-gradient(rgba(255,255,255,.5), rgba(255,255,255,.5)) center / 100% 2px no-repeat,
+        repeating-linear-gradient(0deg, #15803d 0 12.5%, #16a34a 12.5% 25%);
+    }
+    .pitch::before {
+      content: ""; position: absolute; left: 50%; top: 50%; width: 22%; aspect-ratio: 1;
+      transform: translate(-50%, -50%); border: 2px solid rgba(255,255,255,.5); border-radius: 50%;
+    }
+    .pitch-box { position: absolute; left: 25%; width: 50%; height: 14%; border: 2px solid rgba(255,255,255,.5); }
+    .pitch-slot { position: absolute; transform: translate(-50%, -50%); width: 64px; text-align: center; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -281,8 +298,25 @@
         </div>
 
       </div>
+
+      <!-- TACTICS BOARD -->
+      <div id="tacticsSection" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div data-tactic-card="A" class="glass-panel rounded-2xl p-4"></div>
+        <div data-tactic-card="B" class="glass-panel rounded-2xl p-4"></div>
+      </div>
     </section>
 
+  </div>
+
+  <!-- PLAYER PICKER (tactics) -->
+  <div id="pickerModal" class="fixed inset-0 z-40 hidden bg-black/70 flex items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl p-4 w-full max-w-sm max-h-[80vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-300">Escolher jogador</h3>
+        <button type="button" data-picker-close class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <div id="pickerList" class="space-y-2"></div>
+    </div>
   </div>
 
   <!-- HIDDEN CANVAS FOR PNG EXPORT -->
@@ -440,7 +474,87 @@
       if (!state.mode) state.mode = "draft";
       if (state.kickoff == null) state.kickoff = "";
       if (!state.info) state.info = { where: "", when: "", address: "" };
+      if (!state.tactics) state.tactics = {};
+      ["A", "B"].forEach((k) => {
+        const t = state.tactics[k] = Object.assign({ formation: "2-3-1", style: "balanced", intensity: "med", slots: [] }, state.tactics[k]);
+        while (t.slots.length < 7) t.slots.push(null);
+        if (!FORMATIONS[t.formation]) t.formation = "2-3-1";
+      });
     }
+
+    // ---------- Tactics ----------
+    const FORMATIONS = { "2-3-1": [2, 3, 1], "3-2-1": [3, 2, 1], "2-2-2": [2, 2, 2], "3-1-2": [3, 1, 2], "1-3-2": [1, 3, 2] };
+    const STYLES = {
+      poss: ["Posse de bola", "Passe curto e paciente, construir desde trás."],
+      counter: ["Contra-ataque", "Defender compacto e sair rápido em transição."],
+      balanced: ["Equilibrado", "Um pouco de tudo, conforme o jogo pedir."],
+      press: ["Pressão alta", "Recuperar a bola perto da baliza adversária."]
+    };
+    const INTENSITY = { low: "Baixa", med: "Média", high: "Alta" };
+
+    function slotPositions(formation) {
+      const pos = [{ x: 50, y: 88 }];
+      [70, 46, 22].forEach((y, i) => {
+        const n = FORMATIONS[formation][i];
+        for (let j = 0; j < n; j++) pos.push({ x: ((j + 1) * 100) / (n + 1), y });
+      });
+      return pos;
+    }
+    function teamMembers(k) {
+      const t = teamOf(k);
+      const list = playersFor(k);
+      return t.captain ? [{ id: "cap" + k, name: t.captain, photo: t.photo, isCap: true }].concat(list) : list;
+    }
+    function shortName(n) {
+      const w = String(n || "").split(/\s+/).filter(Boolean);
+      return w.length > 1 ? w[0] + " " + w[w.length - 1] : (w[0] || "");
+    }
+
+    function renderTactics() {
+      ["A", "B"].forEach((k) => {
+        const t = teamOf(k), tac = state.tactics[k];
+        const members = teamMembers(k);
+        const byId = {};
+        members.forEach((m) => (byId[m.id] = m));
+        const pos = slotPositions(tac.formation);
+        const slots = pos.map((p, i) => {
+          const m = byId[tac.slots[i]];
+          const label = i === 0 ? "GR" : "";
+          return `<button type="button" data-slot="${i}" data-team="${k}" class="pitch-slot" style="left:${p.x}%;top:${p.y}%">
+            ${m ? avatar(m, "w-11 h-11 mx-auto border-2 border-white") : `<div class="w-11 h-11 mx-auto rounded-full border-2 border-dashed border-white/80 bg-black/20 flex items-center justify-center text-white text-lg">${label || "+"}</div>`}
+            <div class="mt-0.5 text-[10px] font-bold text-white leading-tight drop-shadow" style="text-shadow:0 1px 2px #000">${m ? esc(shortName(m.name)) : ""}</div></button>`;
+        }).join("");
+        const btn = (attr, val, text, active) => `<button type="button" ${attr}="${val}" data-team="${k}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border ${active ? "text-slate-950 border-transparent" : "text-slate-300 border-slate-700 bg-slate-900"}" ${active ? `style="background:${t.color}"` : ""}>${text}</button>`;
+        $("tacticsSection").querySelector(`[data-tactic-card="${k}"]`).innerHTML = `
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-extrabold uppercase tracking-wider" style="color:${t.color}">Tática — ${esc(t.name)}</h3>
+            <select data-formation data-team="${k}" class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white">
+              ${Object.keys(FORMATIONS).map((f) => `<option value="${f}" ${f === tac.formation ? "selected" : ""}>${f}</option>`).join("")}
+            </select>
+          </div>
+          <div class="pitch"><div class="pitch-box" style="top:0"></div><div class="pitch-box" style="bottom:0"></div>${slots}</div>
+          <div class="mt-4 space-y-2">
+            <div><div class="text-[11px] font-bold uppercase text-slate-400 mb-1">Estilo</div>
+              <div class="flex flex-wrap gap-1.5">${Object.keys(STYLES).map((s) => btn("data-style", s, STYLES[s][0], tac.style === s)).join("")}</div>
+              <p class="text-[11px] text-slate-400 mt-1">${STYLES[tac.style][1]}</p></div>
+            <div><div class="text-[11px] font-bold uppercase text-slate-400 mb-1">Intensidade</div>
+              <div class="flex gap-1.5">${Object.keys(INTENSITY).map((s) => btn("data-intensity", s, INTENSITY[s], tac.intensity === s)).join("")}</div></div>
+          </div>`;
+      });
+    }
+
+    let pickerCtx = null;
+    function openPicker(k, i) {
+      pickerCtx = { k, i };
+      const tac = state.tactics[k];
+      const used = new Set(tac.slots.filter((id, idx) => id && idx !== i));
+      const opts = teamMembers(k).filter((m) => !used.has(m.id));
+      $("pickerList").innerHTML = opts.map((m) => playerCard(m, `<button type="button" data-pick="${m.id}" class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold uppercase text-slate-950" style="background:${teamOf(k).color}">Pôr</button>`)).join("")
+        + (tac.slots[i] ? `<button type="button" data-pick="" class="w-full py-2 rounded-lg bg-slate-800 text-rose-300 text-xs font-semibold">Retirar do campo</button>` : "")
+        + (opts.length ? "" : `<p class="text-xs text-slate-500">Sem jogadores disponíveis nesta equipa.</p>`);
+      $("pickerModal").classList.remove("hidden");
+    }
+    function closePicker() { pickerCtx = null; $("pickerModal").classList.add("hidden"); }
 
     // ---------- Inputs <-> state ----------
     function syncInputsFromState() {
@@ -585,6 +699,7 @@
         ? list.map((p) => playerCard(p, `<button data-draft="${p.id}" ${done ? "disabled" : ""} class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold uppercase text-slate-950 disabled:opacity-40" style="background:${cur.color}">Escolher</button>`)).join("")
         : `<p class="text-xs text-slate-500">${avail.length ? "Sem resultados." : "Já não há jogadores disponíveis."}</p>`;
       $("btnUndoPick").disabled = state.picks.length === 0;
+      renderTactics();
     }
 
     function render() {
@@ -786,6 +901,30 @@
         try { history.replaceState(null, "", url); } catch (e) {}
         const ok = await copyText(url);
         toast(ok ? "Link copiado!" : "Não foi possível copiar — copia-o da barra de endereço");
+      });
+      $("tacticsSection").addEventListener("click", (e) => {
+        const b = e.target.closest("button");
+        if (!b || !b.dataset.team) return;
+        const k = b.dataset.team, tac = state.tactics[k];
+        if (b.dataset.slot !== undefined) { openPicker(k, +b.dataset.slot); return; }
+        if (b.dataset.style) tac.style = b.dataset.style;
+        else if (b.dataset.intensity) tac.intensity = b.dataset.intensity;
+        else return;
+        commit();
+      });
+      $("tacticsSection").addEventListener("change", (e) => {
+        if (e.target.dataset.formation === undefined) return;
+        state.tactics[e.target.dataset.team].formation = e.target.value;
+        commit();
+      });
+      $("pickerModal").addEventListener("click", (e) => {
+        if (e.target === $("pickerModal") || e.target.closest("[data-picker-close]")) { closePicker(); return; }
+        const b = e.target.closest("[data-pick]");
+        if (!b || !pickerCtx) return;
+        const slots = state.tactics[pickerCtx.k].slots;
+        slots[pickerCtx.i] = b.dataset.pick || null;
+        closePicker();
+        commit();
       });
       $("btnExportPng").addEventListener("click", exportPng);
     }
