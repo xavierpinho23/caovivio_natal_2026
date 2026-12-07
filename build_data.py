@@ -26,10 +26,17 @@ def thumb(path):
     im.save(buf, "JPEG", quality=85)
     return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
 
-photos = {norm(os.path.splitext(f)[0]): os.path.join(PHOTOS, f) for f in os.listdir(PHOTOS)}
+photos, photos2 = {}, {}
+for f in os.listdir(PHOTOS):
+    stem = os.path.splitext(f)[0]
+    m2 = re.match(r"^(.*\S)\s+2$", stem)  # segunda foto: "Nome 2.png"
+    if m2:
+        photos2[norm(m2.group(1))] = os.path.join(PHOTOS, f)
+    else:
+        photos[norm(stem)] = os.path.join(PHOTOS, f)
 photos["eduardobarrocomelo"] = photos.get("eduardobarrocomelo")
 
-players, captains, captain_notes = [], {}, {}
+players, captains, captain_notes, extra = [], {}, {}, {}
 ws = openpyxl.load_workbook(os.path.join(HERE, "players.xlsx")).active
 seen = set()
 for name, status, nick in list(ws.iter_rows(values_only=True))[1:]:
@@ -40,6 +47,8 @@ for name, status, nick in list(ws.iter_rows(values_only=True))[1:]:
     photo = thumb(path) if path else ""
     if not path:
         print("sem foto:", name)
+    if photos2.get(norm(name)):
+        extra[name] = thumb(photos2[norm(name)])
     if status == "Capitao":
         captains[name] = photo
         captain_notes[name] = nick or ""
@@ -50,9 +59,12 @@ for name, status, nick in list(ws.iter_rows(values_only=True))[1:]:
 if "Eduardo Barroco de Melo" in captains:
     captains["Eduardo Barroco Melo"] = captains["Eduardo Barroco de Melo"]
     captain_notes["Eduardo Barroco Melo"] = captain_notes["Eduardo Barroco de Melo"]
+    if "Eduardo Barroco de Melo" in extra:
+        extra["Eduardo Barroco Melo"] = extra["Eduardo Barroco de Melo"]
 
 with open(os.path.join(HERE, "players-data.js"), "w", encoding="utf-8") as f:
     f.write("window.DEFAULT_PLAYERS=" + json.dumps(players, ensure_ascii=False) + ";\n")
     f.write("window.CAPTAIN_PHOTOS=" + json.dumps(captains, ensure_ascii=False) + ";\n")
     f.write("window.CAPTAIN_NOTES=" + json.dumps(captain_notes, ensure_ascii=False) + ";\n")
+    f.write("window.PHOTOS2=" + json.dumps(extra, ensure_ascii=False) + ";\n")
 print(len(players), "jogadores;", len(captains), "capitães")

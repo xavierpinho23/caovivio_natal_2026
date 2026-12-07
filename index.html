@@ -941,17 +941,37 @@ Sintonize na DAZOUNE no próximo dia 19 de dezembro. Prepare-se para índices f�
       if (!m) return;
       const t = team ? teamOf(team) : null;
       const color = t ? t.color : "#64748b";
+      const photo2 = (window.PHOTOS2 || {})[m.name] || "";
+      const imgCls = "w-40 h-40 rounded-2xl object-cover object-top border-4 border-white/80 shadow-lg";
       const photo = m.photo
-        ? `<img src="${esc(m.photo)}" class="w-40 h-40 mx-auto rounded-2xl object-cover object-top border-4 border-white/80 shadow-lg" alt="">`
-        : avatar(m, "w-40 h-40 mx-auto text-3xl border-4 border-white/80");
+        ? `<img src="${esc(m.photo)}" class="${imgCls}" alt="">`
+        : avatar(m, "w-40 h-40 text-3xl border-4 border-white/80");
+      const photoBlock = photo2
+        ? `<div id="flipPhoto" class="relative w-40 h-40 mx-auto cursor-pointer select-none" style="perspective:700px" title="Toca para ver a outra foto">
+            <div id="flipInner" class="relative w-full h-full" style="transform-style:preserve-3d;transition:transform .6s">
+              <div class="absolute inset-0" style="backface-visibility:hidden">${photo}</div>
+              <div class="absolute inset-0" style="backface-visibility:hidden;transform:rotateY(180deg)"><img src="${esc(photo2)}" class="${imgCls} w-full h-full" alt=""></div>
+            </div>
+            <span class="absolute -bottom-2 -right-2 bg-black/70 text-white text-xs rounded-full px-2 py-1 shadow">🔄 2</span>
+          </div>`
+        : `<div class="mx-auto w-40 h-40">${photo}</div>`;
       $("flashCard").style.borderColor = color;
       $("flashCard").style.background = `linear-gradient(160deg, ${color}66, #0f172a 60%)`;
       $("flashCard").innerHTML = `
-        ${photo}
+        ${photoBlock}
         <h3 class="mt-4 text-xl font-black text-white">${esc(m.name)}</h3>
         ${m.note ? `<p class="mt-1 text-sm italic text-amber-300">“${esc(m.note)}”</p>` : `<p class="mt-1 text-sm text-slate-500">Sem alcunha</p>`}
         <p class="mt-3 text-[11px] font-extrabold uppercase tracking-widest" style="color:${color}">${isCap ? "Capitão • " : ""}${t ? esc(t.name) : "Por escolher"}</p>`;
       $("flashModal").classList.remove("hidden");
+      const fp = $("flipPhoto");
+      if (fp) {
+        let flipped = false;
+        fp.addEventListener("click", (e) => {
+          e.stopPropagation();
+          flipped = !flipped;
+          $("flipInner").style.transform = flipped ? "rotateY(180deg)" : "";
+        });
+      }
     }
 
     // ---------- Init ----------
