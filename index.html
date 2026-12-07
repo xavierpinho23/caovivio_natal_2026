@@ -101,6 +101,7 @@
         </div>
         <h1 id="headerTitle" class="text-2xl sm:text-3xl font-black tracking-tight text-white mt-1">Cãovivio Natal 2026</h1>
         <p id="infoLine" class="text-xs text-slate-400 mt-1"></p>
+        <p id="infoDescription" class="text-sm text-slate-300 mt-3 max-w-3xl whitespace-pre-line"></p>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
@@ -151,6 +152,10 @@
             <label class="block text-xs font-semibold text-slate-300 mb-1">Morada</label>
             <input id="inputAddress" type="text" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
           </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Descrição</label>
+            <textarea id="inputDescription" rows="6" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white"></textarea>
+          </div>
 
           <div>
             <label class="block text-xs font-semibold text-slate-300 mb-1">Palavra-passe</label>
@@ -165,7 +170,7 @@
           
           <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2.5">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-slate-400 uppercase">Equipa A (escolhe primeiro no Dia 1)</span>
+              <span class="text-xs font-bold text-slate-400 uppercase">Equipa A (escolhe primeiro)</span>
               <input id="inputColorA" type="color" value="#ef4444" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0" />
             </div>
             <input id="inputTeamAName" type="text" value="Anselmi FC" placeholder="Nome da Equipa A" class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white" />
@@ -174,7 +179,7 @@
 
           <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2.5">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-slate-400 uppercase">Equipa B (escolhe primeiro no Dia 2)</span>
+              <span class="text-xs font-bold text-slate-400 uppercase">Equipa B (escolhe a seguir)</span>
               <input id="inputColorB" type="color" value="#3b82f6" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0" />
             </div>
             <input id="inputTeamBName" type="text" value="NES FC" placeholder="Nome da Equipa B" class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white" />
@@ -237,12 +242,12 @@
       <div class="glass-panel rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row items-center justify-between gap-4">
         <div class="flex items-center gap-4">
           <div id="turnIndicatorBadge" class="w-12 h-12 rounded-2xl flex items-center justify-center font-black text-lg text-white shadow-lg">
-            D1
+            #1
           </div>
           <div>
             <div class="flex items-center gap-2">
-              <span id="dayRoundText" class="text-xs font-extrabold uppercase tracking-widest text-emerald-400">DIA 1 &bull; ESCOLHA #1</span>
-              <span id="dailyOrderHint" class="text-xs text-slate-400">(Ordem hoje: Equipa A &rarr; Equipa B)</span>
+              <span id="dayRoundText" class="text-xs font-extrabold uppercase tracking-widest text-emerald-400">ESCOLHA #1</span>
+              <span id="dailyOrderHint" class="text-xs text-slate-400"></span>
             </div>
             <h2 id="onTheClockText" class="text-xl sm:text-2xl font-black text-white mt-0.5"></h2>
           </div>
@@ -257,9 +262,6 @@
           </button>
         </div>
       </div>
-
-      <!-- Daily Schedule Strip -->
-      <div id="scheduleStrip" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
 
       <!-- 3-Column Draft Arena -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -329,7 +331,7 @@
 
   <script>
     const DEFAULT_PASSCODE = "MATCHDAY";
-    const STORAGE_KEY = "caovivio_natal_2026_v1";
+    const STORAGE_KEY = "caovivio_natal_2026_v2";
     const memoryStorage = {};
 
     function safeGetStorage(area, key) {
@@ -359,17 +361,21 @@
     const DEFAULT_INFO = {
       where: "Porto, Indoor Soccer Arca d'Água, futebol de 5, sintético",
       when: "19 de Dezembro - Manhã, 10-12h*",
-      address: "R. de Nove de Abril 912, Porto, Portugal"
+      address: "R. de Nove de Abril 912, Porto, Portugal",
+      description: `Muito mais do que um simples convívio de Natal entre amigos de colesterol alto: este é o derradeiro choque entre duas ideias táticas completamente díspares.
+No centro do debate estará a eterna questão do "número 6" no futebol moderno. De um lado, os puristas de La Masia, adeptos da posse de bola e com o apoio técnico-desportivo de altos quadros da UEFA. Do outro, a escola pragmática que acha que o Samu foi caro e precisa de trabalhar a técnica — uma visão mais vertical, de ataque direto e radicalmente contra o estacionamento de autocarros em paralelo (a não ser que o autocarro venha carregado de excelentes camisolas vintage de Pequim).
+Sintonize na DAZOUNE no próximo dia 19 de dezembro. Prepare-se para índices físicos ao nível dos Amigos do Ronaldinho Gaúcho e pormenores técnicos que ainda não constam no Priberam Freitas-Lobices.`
     };
     const CAP_PHOTOS = window.CAPTAIN_PHOTOS || {};
+    const CAP_NOTES = window.CAPTAIN_NOTES || {};
 
     let state = {
       passcode: DEFAULT_PASSCODE,
       eventTitle: "Cãovivio Natal 2026",
       kickoff: "2026-12-19T10:00",
       info: Object.assign({}, DEFAULT_INFO),
-      teamA: { name: "Anselmi FC", captain: "Carlos Braz", color: "#ef4444", photo: CAP_PHOTOS["Carlos Braz"] || "" },
-      teamB: { name: "NES FC", captain: "Eduardo Barroco Melo", color: "#3b82f6", photo: CAP_PHOTOS["Eduardo Barroco de Melo"] || "" },
+      teamA: { name: "Anselmi FC", captain: "Carlos Braz", color: "#ef4444", photo: CAP_PHOTOS["Carlos Braz"] || "", note: CAP_NOTES["Carlos Braz"] || "" },
+      teamB: { name: "NES FC", captain: "Eduardo Barroco Melo", color: "#3b82f6", photo: CAP_PHOTOS["Eduardo Barroco de Melo"] || "", note: CAP_NOTES["Eduardo Barroco Melo"] || "" },
       players: (window.DEFAULT_PLAYERS || []).map((p) => Object.assign({}, p)),
       picks: [],
       mode: "draft"
@@ -380,12 +386,19 @@
     // Links antigos podem não ter alcunhas/fotos entretanto adicionadas aos valores por defeito.
     function fillFromDefaults(s) {
       const byName = {};
+      if (s.info && !s.info.description) s.info.description = DEFAULT_INFO.description;
+      if (s.info && s.info.description) s.info.description = s.info.description.replace("ainda nao constam", "ainda não constam");
       (window.DEFAULT_PLAYERS || []).forEach((d) => (byName[d.name] = d));
       (s.players || []).forEach((p) => {
         const d = byName[p.name];
         if (!d) return;
-        if (!p.note && d.note) p.note = d.note;
-        if (!p.photo && d.photo) p.photo = d.photo;
+        if (d.note) p.note = d.note;
+        if (d.photo) p.photo = d.photo;
+      });
+      [s.teamA, s.teamB].forEach((t) => {
+        if (!t) return;
+        if (!t.note && CAP_NOTES[t.captain]) t.note = CAP_NOTES[t.captain];
+        if (!t.photo && CAP_PHOTOS[t.captain]) t.photo = CAP_PHOTOS[t.captain];
       });
     }
 
@@ -410,6 +423,7 @@
       if (saved) {
         try {
           state = JSON.parse(saved);
+          fillFromDefaults(state);
         } catch (e) {}
       }
     }
@@ -465,13 +479,9 @@
     }
     function uid() { return Math.random().toString(36).slice(2, 9); }
 
-    // Pick n (0-based): day alternates who goes first.
+    // Pick n (0-based): escolha única, as equipas alternam A, B, A, B...
     function pickInfo(n) {
-      const day = Math.floor(n / 2) + 1;
-      const slot = n % 2;
-      const firstIsA = day % 2 === 1;
-      const team = (slot === 0) === firstIsA ? "A" : "B";
-      return { day, pick: n + 1, team, firstIsA };
+      return { pick: n + 1, team: n % 2 === 0 ? "A" : "B" };
     }
     function teamOf(k) { return k === "A" ? state.teamA : state.teamB; }
     function playersFor(k) {
@@ -584,6 +594,7 @@
       $("inputWhere").value = state.info.where || "";
       $("inputWhen").value = state.info.when || "";
       $("inputAddress").value = state.info.address || "";
+      $("inputDescription").value = state.info.description || "";
       $("inputPasscode").value = state.passcode || "";
       $("inputTeamAName").value = state.teamA.name;
       $("inputCapA").value = state.teamA.captain;
@@ -595,10 +606,10 @@
     function syncStateFromInputs() {
       state.eventTitle = $("inputEventTitle").value.trim();
       state.kickoff = $("inputKickoff").value;
-      state.info = { where: $("inputWhere").value.trim(), when: $("inputWhen").value.trim(), address: $("inputAddress").value.trim() };
+      state.info = { where: $("inputWhere").value.trim(), when: $("inputWhen").value.trim(), address: $("inputAddress").value.trim(), description: $("inputDescription").value.trim() };
       state.passcode = $("inputPasscode").value.trim() || DEFAULT_PASSCODE;
-      state.teamA = { name: $("inputTeamAName").value.trim() || "Equipa A", captain: $("inputCapA").value.trim(), color: $("inputColorA").value, photo: state.teamA.photo };
-      state.teamB = { name: $("inputTeamBName").value.trim() || "Equipa B", captain: $("inputCapB").value.trim(), color: $("inputColorB").value, photo: state.teamB.photo };
+      state.teamA = { name: $("inputTeamAName").value.trim() || "Equipa A", captain: $("inputCapA").value.trim(), color: $("inputColorA").value, photo: state.teamA.photo, note: state.teamA.note || "" };
+      state.teamB = { name: $("inputTeamBName").value.trim() || "Equipa B", captain: $("inputCapB").value.trim(), color: $("inputColorB").value, photo: state.teamB.photo, note: state.teamB.note || "" };
       const cur = state.passcode.toUpperCase();
       safeSetStorage("session", "matchday_auth", cur);
     }
@@ -629,7 +640,7 @@
     const POS_COLORS = { FWD: "bg-rose-500/20 text-rose-300", MID: "bg-amber-500/20 text-amber-300", DEF: "bg-sky-500/20 text-sky-300", GK: "bg-violet-500/20 text-violet-300", FLEX: "bg-emerald-500/20 text-emerald-300" };
 
     function avatar(p, cls = "w-10 h-10") {
-      if (p.photo) return `<img src="${esc(p.photo)}" class="${cls} rounded-full object-cover shrink-0" alt="">`;
+      if (p.photo) return `<img src="${esc(p.photo)}" class="${cls} rounded-full object-cover object-top shrink-0" alt="">`;
       const ini = (p.name || "?").split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
       return `<div class="${cls} rounded-full bg-slate-700 flex items-center justify-center text-xs font-bold text-slate-200 shrink-0">${esc(ini)}</div>`;
     }
@@ -658,6 +669,7 @@
       return `<div data-card-id="cap${k}" class="cursor-pointer flex items-center gap-3 p-2.5 rounded-xl border" style="border-color:${t.color};background:${t.color}1a">
         ${avatar({ name: t.captain, photo: t.photo })}
         <div class="flex-1 min-w-0"><span class="text-sm font-bold text-white truncate block">${esc(t.captain)}</span>
+          ${t.note ? `<div class="text-[11px] text-slate-400 truncate">${esc(t.note)}</div>` : ""}
           <span class="text-[10px] font-extrabold uppercase tracking-wider" style="color:${t.color}">Capitão</span></div></div>`;
     }
 
@@ -669,7 +681,7 @@
       const info = pickInfo(n);
       const cur = teamOf(info.team);
 
-      $("turnIndicatorBadge").textContent = "D" + info.day;
+      $("turnIndicatorBadge").textContent = "#" + info.pick;
       $("turnIndicatorBadge").style.backgroundColor = cur.color;
       if (done && total > 0) {
         $("dayRoundText").textContent = "DRAFT CONCLUÍDO";
@@ -680,24 +692,10 @@
         $("dailyOrderHint").textContent = "";
         $("onTheClockText").textContent = "Adiciona jogadores na configuração para começar";
       } else {
-        $("dayRoundText").textContent = `DIA ${info.day} • ESCOLHA #${info.pick}`;
-        $("dailyOrderHint").textContent = `(Ordem hoje: ${info.firstIsA ? A.name + " → " + B.name : B.name + " → " + A.name})`;
+        $("dayRoundText").textContent = `ESCOLHA #${info.pick} DE ${total}`;
+        $("dailyOrderHint").textContent = `(Ordem: ${A.name} → ${B.name}, alternado)`;
         $("onTheClockText").textContent = `É a vez de ${cur.name}${cur.captain ? " (" + cur.captain + ")" : ""}`;
       }
-
-      // schedule strip: current day plus next 4 picks
-      const startDay = Math.max(1, info.day - 1);
-      let strip = "";
-      for (let d = startDay; d < startDay + 5; d++) {
-        const aFirst = d % 2 === 1;
-        const f = aFirst ? A : B, s = aFirst ? B : A;
-        const p1 = (d - 1) * 2 + 1;
-        const active = d === info.day && !done;
-        strip += `<div class="shrink-0 px-3 py-2 rounded-xl border text-[11px] ${active ? "border-emerald-500/60 bg-emerald-500/10" : "border-slate-800 bg-slate-900/60"}">
-          <div class="font-extrabold uppercase tracking-wider ${active ? "text-emerald-400" : "text-slate-400"}">Dia ${d}</div>
-          <div class="text-slate-300">#${p1} <span style="color:${f.color}">${esc(f.name)}</span> · #${p1 + 1} <span style="color:${s.color}">${esc(s.name)}</span></div></div>`;
-      }
-      $("scheduleStrip").innerHTML = strip;
 
       ["A", "B"].forEach((k) => {
         const t = teamOf(k);
@@ -732,6 +730,7 @@
       const i = state.info || {};
       $("infoLine").innerHTML = [["Onde", i.where], ["Quando", i.when], ["Morada", i.address]]
         .filter((x) => x[1]).map((x) => `<span class="font-bold text-slate-300">${x[0]}:</span> ${esc(x[1])}`).join("<br>");
+      $("infoDescription").textContent = i.description || "";
       if (setup) renderSetup(); else renderDraft();
       updateCountdown();
     }
@@ -792,27 +791,39 @@
     function exportPng() {
       syncStateFromInputsIfSetup();
       const W = 1080, rowH = 64, pad = 40;
-      const cap = (k) => (teamOf(k).captain ? [{ id: "cap" + k, name: teamOf(k).captain, photo: teamOf(k).photo, pos: "CAPITÃO" }] : []);
+      const cap = (k) => (teamOf(k).captain ? [{ id: "cap" + k, name: teamOf(k).captain, photo: teamOf(k).photo, note: teamOf(k).note || "", pos: "CAPITÃO" }] : []);
       const A = cap("A").concat(playersFor("A")), B = cap("B").concat(playersFor("B"));
       const rows = Math.max(A.length, B.length, 1);
-      const tacTop = 230 + rows * rowH + 20, pitchW = 360, pitchH = 480;
-      const H = tacTop + 50 + pitchH + 90 + 50;
       const c = $("exportCanvas");
-      c.width = W; c.height = H;
       const ctx = c.getContext("2d");
+      const descFont = "500 17px Inter, Arial, sans-serif", descLH = 25;
+      ctx.font = descFont;
+      const descLines = [];
+      String((state.info && state.info.description) || "").split("\n").forEach((para) => {
+        let line = "";
+        para.split(/\s+/).filter(Boolean).forEach((w) => {
+          const test = line ? line + " " + w : w;
+          if (line && ctx.measureText(test).width > W - pad * 2) { descLines.push(line); line = w; } else line = test;
+        });
+        descLines.push(line);
+      });
+      const descH = descLines.length && descLines.join("") ? descLines.length * descLH + 24 : 0;
+      const oy = descH;
+      const tacTop = 230 + oy + rows * rowH + 20, pitchW = 290, pitchH = 480;
+      const H = tacTop + 50 + pitchH + 90 + 50;
+      c.width = W; c.height = H;
       ctx.fillStyle = "#0b0f19"; ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = "#fff"; ctx.font = "900 44px Inter, Arial, sans-serif"; ctx.textAlign = "center";
       ctx.fillText(state.eventTitle || "Cãovivio Natal 2026", W / 2, 70);
 
-      const n = state.picks.length, info = pickInfo(n);
-      const done = n >= state.players.length && n > 0;
-      ctx.font = "700 24px Inter, Arial, sans-serif"; ctx.fillStyle = "#34d399";
-      const cur = teamOf(info.team);
-      ctx.fillText(done ? "Draft concluído" : `Dia ${info.day} • Escolha #${info.pick} • Vez de ${cur.name}`, W / 2, 112);
       const where = state.info && [state.info.when, state.info.address].filter(Boolean).join(" — ");
       if (where) {
         ctx.fillStyle = "#94a3b8"; ctx.font = "500 18px Inter, Arial, sans-serif";
         ctx.fillText(where, W / 2, 144);
+      }
+      if (descH) {
+        ctx.textAlign = "left"; ctx.fillStyle = "#cbd5e1"; ctx.font = descFont;
+        descLines.forEach((l, i) => ctx.fillText(l, pad, 180 + i * descLH));
       }
 
       const colW = (W - pad * 3) / 2;
@@ -823,26 +834,30 @@
       Promise.all(jobs).then(() => {
         [["A", A, pad], ["B", B, pad * 2 + colW]].forEach(([k, list, x]) => {
           const t = teamOf(k);
-          ctx.fillStyle = t.color; ctx.fillRect(x, 170, colW, 6);
+          ctx.fillStyle = t.color; ctx.fillRect(x, 170 + oy, colW, 6);
           ctx.textAlign = "left"; ctx.fillStyle = "#fff"; ctx.font = "800 28px Inter, Arial, sans-serif";
-          ctx.fillText(`${t.name} (${list.length})`, x, 212);
+          ctx.fillText(`${t.name} (${list.length})`, x, 212 + oy);
           list.forEach((p, i) => {
-            const y = 230 + i * rowH;
+            const y = 230 + oy + i * rowH;
             ctx.fillStyle = "#111827"; ctx.fillRect(x, y, colW, rowH - 8);
             const cx = x + 28, cy = y + (rowH - 8) / 2;
             ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, 22, 0, Math.PI * 2); ctx.clip();
-            if (imgs[p.id]) ctx.drawImage(imgs[p.id], cx - 22, cy - 22, 44, 44);
+            if (imgs[p.id]) drawCover(ctx, imgs[p.id], cx - 22, cy - 22, 44);
             else { ctx.fillStyle = "#334155"; ctx.fillRect(cx - 22, cy - 22, 44, 44); }
             ctx.restore();
             ctx.fillStyle = "#f8fafc"; ctx.font = "700 22px Inter, Arial, sans-serif";
-            ctx.fillText(p.name, x + 64, cy + 8);
+            ctx.fillText(p.name, x + 64, p.note ? cy - 2 : cy + 8);
+            if (p.note) {
+              ctx.fillStyle = "#fbbf24"; ctx.font = "italic 500 15px Inter, Arial, sans-serif";
+              ctx.fillText(p.note, x + 64, cy + 17, colW - 80);
+            }
             ctx.fillStyle = "#94a3b8"; ctx.font = "700 16px Inter, Arial, sans-serif"; ctx.textAlign = "right";
             ctx.fillText(p.pos === "FLEX" ? "" : p.pos, x + colW - 14, cy + 6); ctx.textAlign = "left";
           });
         });
         [["A", A, pad], ["B", B, pad * 2 + colW]].forEach(([k, list, x]) => {
           const t = teamOf(k), tac = state.tactics[k];
-          const px = x + (colW - pitchW) / 2, py = tacTop + 50;
+          const px = x, py = tacTop + 50;
           ctx.textAlign = "left"; ctx.fillStyle = t.color; ctx.font = "800 24px Inter, Arial, sans-serif";
           ctx.fillText(`Tática — ${tac.formation}`, x, tacTop + 28);
           ctx.fillStyle = "#16a34a"; ctx.fillRect(px, py, pitchW, pitchH);
@@ -854,11 +869,33 @@
           ctx.strokeRect(px + pitchW * 0.25, py + pitchH * 0.86, pitchW * 0.5, pitchH * 0.14);
           const byId = {};
           list.forEach((m) => (byId[m.id] = m));
+          const bx = px + pitchW + 20, bw = colW - pitchW - 20;
+          let y = py;
+          const sideRow = (m) => {
+            const by = y, bcx = bx + 16, bcy = by + 16;
+            ctx.fillStyle = "#111827"; ctx.fillRect(bx, by - 4, bw, 40);
+            ctx.save(); ctx.beginPath(); ctx.arc(bcx, bcy, 16, 0, Math.PI * 2); ctx.clip();
+            if (imgs[m.id]) drawCover(ctx, imgs[m.id], bcx - 16, bcy - 16, 32);
+            else { ctx.fillStyle = "#334155"; ctx.fillRect(bcx - 16, bcy - 16, 32, 32); }
+            ctx.restore();
+            ctx.textAlign = "left"; ctx.fillStyle = "#f8fafc"; ctx.font = "600 14px Inter, Arial, sans-serif";
+            ctx.fillText(shortName(m.name), bx + 38, bcy + 5, bw - 44);
+            y += 44;
+          };
+          const sideTitle = (text, color) => {
+            ctx.textAlign = "left"; ctx.fillStyle = color; ctx.font = "800 16px Inter, Arial, sans-serif";
+            ctx.fillText(text, bx, y + 12);
+            y += 28;
+          };
+          const capM = list.find((m) => m.id.startsWith("cap"));
+          if (capM) { sideTitle("CAPITÃO", t.color); sideRow(capM); y += 8; }
+          sideTitle("SUPLENTES", "#94a3b8");
+          list.filter((m) => !m.id.startsWith("cap") && !tac.slots.includes(m.id)).forEach(sideRow);
           slotPositions(tac.formation).forEach((p, i) => {
             const m = byId[tac.slots[i]];
             const sx = px + (p.x / 100) * pitchW, sy = py + (p.y / 100) * pitchH - 8;
             ctx.save(); ctx.beginPath(); ctx.arc(sx, sy, 24, 0, Math.PI * 2); ctx.clip();
-            if (m && imgs[m.id]) ctx.drawImage(imgs[m.id], sx - 24, sy - 24, 48, 48);
+            if (m && imgs[m.id]) drawCover(ctx, imgs[m.id], sx - 24, sy - 24, 48);
             else { ctx.fillStyle = m ? "#334155" : "rgba(0,0,0,.25)"; ctx.fillRect(sx - 24, sy - 24, 48, 48); }
             ctx.restore();
             ctx.beginPath(); ctx.arc(sx, sy, 24, 0, Math.PI * 2); ctx.strokeStyle = "#fff"; ctx.stroke();
@@ -885,11 +922,17 @@
       });
     }
 
+    // Preenche o quadrado sem deformar, alinhado ao topo (cara).
+    function drawCover(ctx, im, x, y, s) {
+      const sc = Math.max(s / im.width, s / im.height), sw = s / sc, sh = s / sc;
+      ctx.drawImage(im, (im.width - sw) / 2, 0, sw, sh, x, y, s, s);
+    }
+
     function showFlashCard(id) {
       let m, team = null, isCap = false;
       if (/^cap[AB]$/.test(id)) {
         team = id.slice(3); isCap = true;
-        m = { name: teamOf(team).captain, photo: teamOf(team).photo, note: "" };
+        m = { name: teamOf(team).captain, photo: teamOf(team).photo, note: teamOf(team).note || "" };
       } else {
         m = state.players.find((p) => p.id === id);
         const pk = state.picks.find((p) => p.playerId === id);
@@ -899,7 +942,7 @@
       const t = team ? teamOf(team) : null;
       const color = t ? t.color : "#64748b";
       const photo = m.photo
-        ? `<img src="${esc(m.photo)}" class="w-40 h-40 mx-auto rounded-2xl object-cover border-4 border-white/80 shadow-lg" alt="">`
+        ? `<img src="${esc(m.photo)}" class="w-40 h-40 mx-auto rounded-2xl object-cover object-top border-4 border-white/80 shadow-lg" alt="">`
         : avatar(m, "w-40 h-40 mx-auto text-3xl border-4 border-white/80");
       $("flashCard").style.borderColor = color;
       $("flashCard").style.background = `linear-gradient(160deg, ${color}66, #0f172a 60%)`;
@@ -925,7 +968,7 @@
         state.mode = "draft";
         commit();
       });
-      ["inputEventTitle", "inputKickoff", "inputWhere", "inputWhen", "inputAddress", "inputPasscode", "inputTeamAName", "inputCapA", "inputColorA", "inputTeamBName", "inputCapB", "inputColorB"]
+      ["inputEventTitle", "inputKickoff", "inputWhere", "inputWhen", "inputAddress", "inputDescription", "inputPasscode", "inputTeamAName", "inputCapA", "inputColorA", "inputTeamBName", "inputCapB", "inputColorB"]
         .forEach((id) => $(id).addEventListener("input", () => { syncStateFromInputs(); saveLocal(); render(); }));
 
       $("newPlayerPhoto").addEventListener("change", async (e) => {
