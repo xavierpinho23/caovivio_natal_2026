@@ -35,6 +35,11 @@ for f in os.listdir(PHOTOS):
     else:
         photos[norm(stem)] = os.path.join(PHOTOS, f)
 photos["eduardobarrocomelo"] = photos.get("eduardobarrocomelo")
+# Ficheiros "Claudio Costa" correspondem a "Cláudio Figueiredo Costa" no Excel.
+if "claudiocosta" in photos:
+    photos["claudiofigueiredocosta"] = photos["claudiocosta"]
+if "claudiocosta" in photos2:
+    photos2["claudiofigueiredocosta"] = photos2["claudiocosta"]
 
 players, captains, captain_notes, extra = [], {}, {}, {}
 ws = openpyxl.load_workbook(os.path.join(HERE, "players.xlsx")).active

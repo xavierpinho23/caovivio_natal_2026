@@ -942,7 +942,9 @@ Sintonize na DAZOUNE no próximo dia 19 de dezembro. Prepare-se para índices f�
       const t = team ? teamOf(team) : null;
       const color = t ? t.color : "#64748b";
       const photo2 = (window.PHOTOS2 || {})[m.name] || "";
-      const imgCls = "w-40 h-40 rounded-2xl object-cover object-top border-4 border-white/80 shadow-lg";
+      const fullPhoto = ["André Areal", "Luís Sobrado"].includes(m.name);
+      const imgCls = "w-40 h-40 rounded-2xl border-4 border-white/80 shadow-lg " +
+        (fullPhoto ? "object-contain bg-slate-900" : "object-cover object-top");
       const photo = m.photo
         ? `<img src="${esc(m.photo)}" class="${imgCls}" alt="">`
         : avatar(m, "w-40 h-40 text-3xl border-4 border-white/80");
