@@ -111,6 +111,13 @@
         <button id="btnCopyLink" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-lg shadow-indigo-600/20 transition flex items-center gap-1.5">
           <span>Copiar Link</span>
         </button>
+        <button id="btnLiveStart" type="button" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shadow-lg shadow-rose-600/20 transition">
+          🔴 Iniciar Live
+        </button>
+        <span id="liveStatus" class="hidden px-3 py-2 rounded-xl bg-slate-800 border border-rose-500/40 text-rose-300 text-xs font-bold"></span>
+        <button id="btnLinkA" type="button" class="hidden px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700">Link Capitão A</button>
+        <button id="btnLinkB" type="button" class="hidden px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700">Link Capitão B</button>
+        <button id="btnLinkView" type="button" class="hidden px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700">Link Espetador</button>
         <button id="btnExportPng" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold shadow-lg shadow-emerald-500/20 transition">
           Exportar PNG
         </button>
@@ -715,7 +722,7 @@ Sintonize na DAZOUNE no próximo dia 19 de dezembro. Prepare-se para índices f�
       const list = avail.filter((p) => !q || p.name.toLowerCase().includes(q) || (p.note || "").toLowerCase().includes(q) || p.pos.toLowerCase().includes(q));
       $("poolCount").textContent = avail.length;
       $("poolList").innerHTML = list.length
-        ? list.map((p) => playerCard(p, `<button data-draft="${p.id}" ${done ? "disabled" : ""} class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold uppercase text-slate-950 disabled:opacity-40" style="background:${cur.color}">Escolher</button>`)).join("")
+        ? list.map((p) => playerCard(p, `<button data-draft="${p.id}" ${done || !canPick() ? "disabled" : ""} class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold uppercase text-slate-950 disabled:opacity-40" style="background:${cur.color}">Escolher</button>`)).join("")
         : `<p class="text-xs text-slate-500">${avail.length ? "Sem resultados." : "Já não há jogadores disponíveis."}</p>`;
       $("btnUndoPick").disabled = state.picks.length === 0;
       renderTactics();
@@ -733,6 +740,7 @@ Sintonize na DAZOUNE no próximo dia 19 de dezembro. Prepare-se para índices f�
       $("infoDescription").textContent = i.description || "";
       if (setup) renderSetup(); else renderDraft();
       updateCountdown();
+      updateLiveUi();
     }
 
     // ---------- Countdown ----------
@@ -758,9 +766,69 @@ Sintonize na DAZOUNE no próximo dia 19 de dezembro. Prepare-se para índices f�
     function draftPlayer(id) {
       if (state.picks.some((p) => p.playerId === id)) return;
       if (!state.players.some((p) => p.id === id)) return;
+      if (!canPick()) { toast("Não é a tua vez"); return; }
       const info = pickInfo(state.picks.length);
       state.picks.push({ playerId: id, team: info.team });
+      commitPicks();
+    }
+
+    // ---------- Live draft (peer-to-peer via Trystero) ----------
+    const LIVE_LIB = "https://cdn.jsdelivr.net/npm/trystero@0.21.5/torrent/+esm";
+    const qs = new URLSearchParams(location.search);
+    const live = { room: qs.get("room") || "", role: (qs.get("role") || "").toUpperCase(), send: null, peers: new Set() };
+    // role "A"/"B" = capitão dessa equipa, "VIEW" = espetador; sem role = organizador (controlo total).
+    const isRestricted = () => !!live.room && !!live.role;
+    function canPick() {
+      if (!live.room || !live.role) return true;
+      return live.role === pickInfo(state.picks.length).team;
+    }
+    function commitPicks() {
+      state.rev = (state.rev || 0) + 1;
       commit();
+      broadcastState();
+    }
+    function snapshot() { return { rev: state.rev || 0, picks: state.picks }; }
+    function broadcastState(peerId) {
+      if (live.send) live.send(snapshot(), peerId);
+    }
+    function applyRemote(data) {
+      if (!data || !Array.isArray(data.picks) || !(data.rev > (state.rev || 0))) return;
+      state.picks = data.picks;
+      state.rev = data.rev;
+      commit();
+    }
+    function liveUrl(role) {
+      const u = new URL(location.href);
+      u.hash = ""; u.search = "?room=" + encodeURIComponent(live.room) + (role ? "&role=" + role : "");
+      return u.toString();
+    }
+    function updateLiveUi() {
+      const on = !!live.room, restricted = isRestricted();
+      $("btnLiveStart").classList.toggle("hidden", on);
+      $("liveStatus").classList.toggle("hidden", !on);
+      const roleTxt = live.role === "A" ? " · " + state.teamA.name : live.role === "B" ? " · " + state.teamB.name : live.role === "VIEW" ? " · espetador" : "";
+      $("liveStatus").textContent = `🔴 LIVE · ${live.peers.size + 1} ligado(s)${roleTxt}`;
+      ["btnLinkA", "btnLinkB", "btnLinkView"].forEach((id) => $(id).classList.toggle("hidden", !on || restricted));
+      ["btnToggleMode", "btnCopyLink", "btnUndoPick", "btnResetDraft"].forEach((id) => $(id).classList.toggle("hidden", restricted));
+    }
+    async function startLive() {
+      try {
+        const { joinRoom } = await import(LIVE_LIB);
+        const room = joinRoom({ appId: "caovivio_natal_2026" }, live.room);
+        const [send, onMsg] = room.makeAction("draft");
+        live.send = send;
+        onMsg((data) => applyRemote(data));
+        // quem já está na sala envia o estado atual a quem entra (ou volta a entrar)
+        room.onPeerJoin((id) => { live.peers.add(id); broadcastState(id); updateLiveUi(); });
+        room.onPeerLeave((id) => { live.peers.delete(id); updateLiveUi(); });
+        updateLiveUi();
+      } catch (e) {
+        toast("Não foi possível ligar ao modo live");
+      }
+    }
+    function initLive() {
+      if (live.room && live.role) { state.picks = []; state.rev = 0; state.mode = "draft"; }
+      if (live.room) startLive();
     }
 
     function buildShareUrl() {
@@ -1014,12 +1082,12 @@ Sintonize na DAZOUNE no próximo dia 19 de dezembro. Prepare-se para índices f�
         if (!confirm("Repor a lista original de jogadores? As escolhas atuais serão apagadas.")) return;
         state.players = (window.DEFAULT_PLAYERS || []).map((p) => Object.assign({}, p));
         state.picks = [];
-        commit();
+        commitPicks();
       });
       $("btnClearAll").addEventListener("click", () => {
         if (!state.players.length || !confirm("Remover todos os jogadores e escolhas?")) return;
         state.players = []; state.picks = [];
-        commit();
+        commitPicks();
       });
       $("setupPlayerGrid").addEventListener("click", (e) => {
         const id = e.target.dataset && e.target.dataset.del;
@@ -1033,12 +1101,21 @@ Sintonize na DAZOUNE no próximo dia 19 de dezembro. Prepare-se para índices f�
         if (b) draftPlayer(b.dataset.draft);
       });
       $("searchPool").addEventListener("input", renderDraft);
-      $("btnUndoPick").addEventListener("click", () => { state.picks.pop(); commit(); });
+      $("btnUndoPick").addEventListener("click", () => { if (isRestricted()) return; state.picks.pop(); commitPicks(); });
       $("btnResetDraft").addEventListener("click", () => {
-        if (!state.picks.length || !confirm("Repor todas as escolhas?")) return;
+        if (isRestricted() || !state.picks.length || !confirm("Repor todas as escolhas?")) return;
         state.picks = [];
-        commit();
+        commitPicks();
       });
+      $("btnLiveStart").addEventListener("click", () => {
+        live.room = uid() + uid();
+        try { history.replaceState(null, "", liveUrl("")); } catch (e) {}
+        startLive();
+        updateLiveUi();
+        toast("Live iniciado! Copia os links para os capitães.");
+      });
+      [["btnLinkA", "A"], ["btnLinkB", "B"], ["btnLinkView", "VIEW"]].forEach(([id, role]) =>
+        $(id).addEventListener("click", async () => toast((await copyText(liveUrl(role))) ? "Link copiado!" : "Não foi possível copiar")));
 
       $("btnCopyLink").addEventListener("click", async () => {
         const url = buildShareUrl();
@@ -1083,6 +1160,7 @@ Sintonize na DAZOUNE no próximo dia 19 de dezembro. Prepare-se para índices f�
     loadInitialState();
     normalizeState();
     bindEvents();
+    initLive();
     initLockScreen();
   </script>
 </body>
