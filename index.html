@@ -393,6 +393,8 @@ Sintonize na DAZOUNE no próximo dia 19 de dezembro. Prepare-se para índices f�
     // Links antigos podem não ter alcunhas/fotos entretanto adicionadas aos valores por defeito.
     function fillFromDefaults(s) {
       const byName = {};
+      if (s.teamA && s.teamA.name === "Anselmi FC") s.teamA.name = "Retalhi$ta$ FC";
+      if (s.teamB && s.teamB.name === "NES FC") s.teamB.name = "Tiki-Trinkos";
       if (s.info && !s.info.description) s.info.description = DEFAULT_INFO.description;
       if (s.info && s.info.description) s.info.description = s.info.description.replace("ainda nao constam", "ainda não constam");
       (window.DEFAULT_PLAYERS || []).forEach((d) => (byName[d.name] = d));
@@ -404,6 +406,9 @@ Sintonize na DAZOUNE no próximo dia 19 de dezembro. Prepare-se para índices f�
       });
       [s.teamA, s.teamB].forEach((t) => {
         if (!t) return;
+        if (t.captain === "Carlos Braz" && t.note === "Retalhista de Pataias" && CAP_NOTES[t.captain]) {
+          t.note = CAP_NOTES[t.captain];
+        }
         if (!t.note && CAP_NOTES[t.captain]) t.note = CAP_NOTES[t.captain];
         if (!t.photo && CAP_PHOTOS[t.captain]) t.photo = CAP_PHOTOS[t.captain];
       });
@@ -1010,7 +1015,7 @@ Sintonize na DAZOUNE no próximo dia 19 de dezembro. Prepare-se para índices f�
       const t = team ? teamOf(team) : null;
       const color = t ? t.color : "#64748b";
       const photo2 = (window.PHOTOS2 || {})[m.name] || "";
-      const fullPhoto = ["André Areal", "Luís Sobrado"].includes(m.name);
+      const fullPhoto = ["André Areal", "Luís Sobrado", "João André Oliveira"].includes(m.name);
       const imgCls = "w-40 h-40 rounded-2xl border-4 border-white/80 shadow-lg " +
         (fullPhoto ? "object-contain bg-slate-900" : "object-cover object-top");
       const photo = m.photo
